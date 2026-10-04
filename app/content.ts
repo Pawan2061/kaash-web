@@ -1,0 +1,143 @@
+// All copy and mock data for the landing page lives here.
+
+// ponytail: placeholder, points at the footer panel. Swap for the hosted form URL (Tally, Google Forms).
+export const WAITLIST_URL = "#waitlist";
+
+// Shows a "Sample" tag on the tweet wall and articles. Set to false once the real posts are in.
+export const MOCK_CONTENT = true;
+
+export const NAV_LINKS = [
+  { label: "Product", href: "#product" },
+  { label: "Funding", href: "#funding" },
+  { label: "FAQ", href: "#faq" },
+];
+
+export const BUILT_ON = ["Hyperliquid", "Pacifica", "Phoenix", "Privy"];
+
+export const FEATURES = [
+  {
+    id: "guard",
+    label: "Guard",
+    title: "Know before the wick.",
+    body: "Kaash checks mark, oracle and book before you trade, and warns you before one bad print liquidates you.",
+  },
+  {
+    id: "funding",
+    label: "Funding",
+    title: "Get paid to hold.",
+    body: "Scan funding across markets and venues, then open a delta-neutral position to collect it. Range and negative hours shown, not just the headline rate.",
+  },
+  {
+    id: "venues",
+    label: "Venues",
+    title: "Two venues, one position.",
+    body: "Kaash watches both legs of a hedge as one position. If one leg fails, you close the other with one tap.",
+  },
+];
+
+export type Tweet = { name: string; handle: string; text: string };
+
+// Mock posts from invented accounts. Replace with real post data.
+export const TWEETS: Tweet[] = [
+  {
+    name: "Sample Trader",
+    handle: "@trader_one",
+    text: "Got the alert on my phone before the wick hit. Reduced in one tap. This is what a perps app should do.",
+  },
+  {
+    name: "Placeholder Desk",
+    handle: "@desk_two",
+    text: "Finally an app that tells me the funding range and how many hours it went negative, instead of a single APR that is gone by the time I open the position.",
+  },
+  {
+    name: "Example Anon",
+    handle: "@anon_three",
+    text: "Clear to trade. Three reasons. Done.",
+  },
+  {
+    name: "Sample Hedger",
+    handle: "@hedger_four",
+    text: "Long the stock perp on one venue, short on another. Kaash shows it as one position and watches both legs. I used to run a bot for this.",
+  },
+  {
+    name: "Placeholder Labs",
+    handle: "@labs_five",
+    text: "Stock and gold perps trade all weekend. Nobody told you how far the mark had drifted from Friday's close until now.",
+  },
+  {
+    name: "Example Trader",
+    handle: "@trader_six",
+    text: "The receipt shows what I asked for, what I got and what it cost. No rounding in the app's favour.",
+  },
+  {
+    name: "Sample Builder",
+    handle: "@builder_seven",
+    text: "Trading key lives on the phone and cannot withdraw. That is the right custody model for a mobile perps app.",
+  },
+  {
+    name: "Placeholder Fund",
+    handle: "@fund_eight",
+    text: "Grey price means don't trust it yet. Small detail, saves real money.",
+  },
+  {
+    name: "Example Carry",
+    handle: "@carry_nine",
+    text: "Collected funding on gold for two weeks, delta-neutral, from my phone. The scanner filtered out the thin markets that looked great on paper.",
+  },
+  {
+    name: "Sample Anon",
+    handle: "@anon_ten",
+    text: "Calm app. Loud only when something is wrong.",
+  },
+];
+
+export const ARTICLES = [
+  {
+    title: "One bad print, 960 liquidations.",
+    body: "A single print on a stock perp wiped out $57.4M of positions. We walk through what the mark, the oracle and the book each said at the time, and what a trader could have seen first.",
+    href: "#",
+  },
+  {
+    title: "Funding is not free money.",
+    body: "Twenty-one days of hourly funding data: where the baseline rate ends and real demand begins, why the top of the list is noise, and how long a delta-neutral position takes to break even.",
+    href: "#",
+  },
+];
+
+export const FAQ = [
+  {
+    q: "Does Kaash hold my funds?",
+    a: "No. Kaash is non-custodial. Your money stays in your own wallet and your own venue accounts. The trading key is created on your phone; it can place and cancel orders but cannot withdraw. You can revoke it at any time.",
+  },
+  {
+    q: "Where does the funding yield come from?",
+    a: "From perp funding payments. When longs pay shorts, a short perp held against the same asset collects that payment without taking price exposure. Rates change every hour and can turn negative, so Kaash shows the range and the negative hours alongside the average.",
+  },
+  {
+    q: "Which markets and venues can I trade?",
+    a: "Stock, gold and crypto perps on Hyperliquid, including markets such as TSLA, NVDA and gold. Pacifica market data is live alongside it, and more venues follow. Kaash is on testnet today.",
+  },
+  {
+    q: "What are the risks?",
+    a: "Perps can be liquidated, funding can flip against you, and a venue or its oracle can fail. Kaash checks for these and warns you, but it cannot remove them. Perp trading is not offered in the US, UK, EU or Canada.",
+  },
+];
+
+export const FOOTER_COLUMNS = [
+  {
+    title: "Product",
+    links: [
+      { label: "Kaash for mobile", href: "#app" },
+      { label: "Kaash Check", href: "#app" },
+      { label: "Waitlist", href: WAITLIST_URL },
+    ],
+  },
+  {
+    title: "Explore",
+    links: [
+      { label: "Guard", href: "#product" },
+      { label: "Funding", href: "#funding" },
+      { label: "FAQ", href: "#faq" },
+    ],
+  },
+];
