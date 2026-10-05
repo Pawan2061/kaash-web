@@ -6,10 +6,18 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-// Drives every animation on the page from data attributes, so the sections stay server
+// Drives the page-wide animations from data attributes, so the sections stay server
 // components and the page is fully visible if this never runs.
 export function Animations() {
   useGSAP(() => {
+    // The scroll-progress bar tracks the whole document and should run even with
+    // reduced motion (it is a position indicator, not decoration).
+    gsap.to(".scroll-progress", {
+      scaleX: 1,
+      ease: "none",
+      scrollTrigger: { start: 0, end: "max", scrub: 0.3 },
+    });
+
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       // Marquees: the track holds two copies of its content, so -50% loops without a seam.
@@ -31,26 +39,13 @@ export function Animations() {
           gsap.to(els, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.08 }),
       });
 
-      // Hero chart: draw the line left to right, then flag the wick.
-      gsap
-        .timeline({ delay: 0.2 })
-        .from("[data-hero-clip]", { attr: { width: 0 }, duration: 2.6, ease: "none" })
-        .from("[data-hero-wick]", { autoAlpha: 0, y: 8, duration: 0.4 }, 1.95)
-        .from("[data-hero-check]", { autoAlpha: 0, y: -8, duration: 0.5 }, 2.2)
-        .from("[data-hero-dot]", { autoAlpha: 0, scale: 0, duration: 0.3 }, 2.6)
-        .fromTo(
-          "[data-hero-pulse]",
-          { scale: 1, autoAlpha: 0.7 },
-          { scale: 3.2, autoAlpha: 0, duration: 1.4, ease: "power1.out", repeat: -1 },
-          2.7,
-        );
-      gsap.to("[data-hero-square]", {
-        autoAlpha: 0.25,
-        duration: 1.6,
-        ease: "sine.inOut",
-        repeat: -1,
-        yoyo: true,
-        stagger: { each: 0.35, from: "random" },
+      // Generic scroll parallax: [data-parallax="<yPercent>"] drifts as it scrolls through.
+      gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
+        gsap.to(el, {
+          yPercent: Number(el.dataset.parallax),
+          ease: "none",
+          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
+        });
       });
     });
   });

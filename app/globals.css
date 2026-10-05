@@ -1,14 +1,22 @@
 @import "tailwindcss";
 
+/* Colours come from the mobile app's "signal" dark theme (see ../kaash
+   mobile/src/theme/tokens.ts): near-black surfaces, a lime brand, red/lime price
+   direction. Keeping the roles aligned means the web and app read as one product. */
 @theme inline {
-  --color-bg: #111114;
-  --color-panel: #17171b;
-  --color-line: rgb(255 255 255 / 0.09);
-  --color-fg: #f4f4f6;
-  --color-muted: #9a9aa5;
-  --color-up: #7ddf8f;
+  --color-bg: #0a0b0d;
+  --color-panel: #14161a;
+  --color-raised: #1c1f25;
+  --color-line: #262a31;
+  --color-fg: #eef0f2;
+  --color-muted: #9aa2ad;
+  --color-muted2: #6a727e;
+  --color-up: #c8f169;
   --color-down: #ff6b5b;
+  --color-accent: #c8f169;
+  --color-info: #7cb7ff;
   --font-sans: var(--font-poppins);
+  --font-brand: var(--font-space-grotesk);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -37,14 +45,108 @@ body {
   color: var(--color-muted);
 }
 
-/* The hero banner: a pale gradient under a white grid. */
+/* The hero banner: a lime glow rising through a faint grid on near-black, so the
+   lime mark line reads as the brand signature. */
 .hero-grid {
+  background-color: #0a0b0d;
   background-image:
-    linear-gradient(rgb(255 255 255 / 0.55) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.55) 1px, transparent 1px),
-    linear-gradient(180deg, #4d495f 0%, #a9a3bd 45%, #ece9f3 100%);
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    radial-gradient(120% 95% at 50% 125%, rgb(200 241 105 / 0.2), transparent 62%),
+    linear-gradient(180deg, #11141a 0%, #0a0b0d 72%);
   background-size:
     24px 24px,
     24px 24px,
+    100% 100%,
     100% 100%;
+}
+
+/* Scroll progress bar, fixed at the very top of the viewport. */
+.scroll-progress {
+  position: fixed;
+  inset: 0 auto auto 0;
+  height: 2px;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-info));
+  z-index: 50;
+  pointer-events: none;
+}
+
+/* The brand heartbeat mark: trace it on once. */
+.heartbeat-path {
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+  animation: heartbeat-trace 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
+}
+@keyframes heartbeat-trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The wordmark lights up on hover: a lime glow eases in. */
+.logo-lockup .wordmark,
+.logo-lockup .heartbeat-path {
+  transition:
+    color 0.4s ease,
+    filter 0.4s ease,
+    stroke 0.4s ease;
+}
+.logo-lockup:hover .wordmark {
+  color: var(--color-accent);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+.logo-lockup:hover .heartbeat-path {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-accent) 70%, transparent));
+}
+
+/* Footer starfield: faint dotted grid of light. */
+.starfield {
+  background-image: radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(120% 120% at 50% 0%, #000 30%, transparent 75%);
+}
+
+/* The giant footer wordmark: a readable base layer with a cursor-tracking lime
+   spotlight stacked on top. Both layers share size/metrics so they register. */
+.footer-mark-base,
+.footer-mark-spot {
+  font-family: var(--font-brand);
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  text-align: center;
+  user-select: none;
+}
+.footer-mark-base {
+  color: rgb(238 240 242 / 0.13);
+  -webkit-text-stroke: 1px rgb(238 240 242 / 0.08);
+}
+.footer-mark-spot {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  background-image: radial-gradient(
+    circle var(--spot-r, 300px) at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--color-accent),
+    color-mix(in srgb, var(--color-accent) 55%, transparent) 38%,
+    transparent 72%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+/* The "with kaash" diagram layer starts hidden; GSAP fades it in on toggle. Kept
+   in CSS (not React inline style) so re-renders don't fight the tween. */
+[data-g="kaash"] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heartbeat-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }

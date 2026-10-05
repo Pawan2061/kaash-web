@@ -8,11 +8,24 @@ export const MOCK_CONTENT = true;
 
 export const NAV_LINKS = [
   { label: "Product", href: "#product" },
-  { label: "Funding", href: "#funding" },
+  { label: "Venues", href: "#venues" },
   { label: "FAQ", href: "#faq" },
 ];
 
 export const BUILT_ON = ["Hyperliquid", "Pacifica", "Phoenix", "Privy"];
+
+// Perps venues shown in the aggregator. `slug` maps to a real brand logo in
+// /public/logos (sourced from the web3icons set); `accent` is the brand hue used
+// for its connection lines, kept clear of the up/down funding colours.
+export type Venue = { name: string; slug: string; accent: string };
+export const VENUES: Venue[] = [
+  { name: "Hyperliquid", slug: "hyperliquid", accent: "#50d2c1" },
+  { name: "dYdX", slug: "dydx", accent: "#c3c3cf" },
+  { name: "GMX", slug: "gmx", accent: "#3b9df8" },
+  { name: "Jupiter", slug: "jupiter", accent: "#22ccb8" },
+  { name: "Aevo", slug: "aevo", accent: "#6d4bff" },
+  { name: "Paradex", slug: "paradex", accent: "#cc38ff" },
+];
 
 export const FEATURES = [
   {
