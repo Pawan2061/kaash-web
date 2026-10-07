@@ -375,6 +375,66 @@ nav .btn {
     filter: blur(4px);
   }
 }
+/* Order path stepper. The highlight slides between the three steps; the panel
+   beside it remounts per step and fades in. */
+.steps {
+  position: relative;
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+.steps-highlight {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: calc(100% / 3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 1.5rem;
+  background: var(--color-panel);
+  transform: translateY(calc(var(--active) * 100%));
+  transition: transform 250ms var(--ease-out-expo);
+}
+.steps-item {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 150ms ease-out;
+}
+.steps-item:hover,
+.steps-item[aria-pressed="true"] {
+  opacity: 1;
+}
+.steps-item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.steps-panel {
+  animation: steps-in 200ms ease-out both;
+}
+@keyframes steps-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (max-width: 1023px) {
+  .steps-item {
+    padding: 1rem 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .steps-highlight {
+    transition: none;
+  }
+  .steps-panel {
+    animation: none;
+  }
+}
+
 /* The hero's phone, drawn in code. The box takes a phone's proportions from its
    parent; these draw the bezel and the screen inside it. */
 .phone-frame {

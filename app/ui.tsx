@@ -77,3 +77,21 @@ export function VenueChip({ mono, className = "" }: { mono: string; className?: 
     </span>
   );
 }
+
+// A lime check mark. Decorative unless `label` says what it stands for.
+export function Tick({ label, className = "" }: { label?: string; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      fill="none"
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={`shrink-0 ${className}`}
+    >
+      <path d="M3.5 8.5l3 3 6-7" stroke="var(--color-accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

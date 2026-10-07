@@ -102,21 +102,48 @@ export const FEATURES = [
   },
 ] as const;
 
-export const ORDER_CHECKS = [
-  "Signed by a key your account approved",
-  "Price within 3% of the live mid",
-  "Slippage capped at 1.5%",
-  "Immediate-or-cancel only, expires in 20 seconds",
-  "Leverage within the venue's limit for that market",
-  "Transfers only to your own account",
-  "If the venue goes silent, Kaash asks it what happened instead of guessing",
-];
-
-export const STATS = [
-  { value: "4", label: "venues traded" },
-  { value: "1", label: "button for both legs" },
-  { value: "20s", label: "before an unsent order expires" },
-  { value: "0", label: "private keys on Kaash servers" },
+// The order path, with each check under the actor that performs it. `stat` is the
+// one number that step is remembered by.
+export const ORDER_STAGES = [
+  {
+    id: "phone",
+    n: "01",
+    title: "Your phone signs",
+    summary: "You see the quote, then sign.",
+    items: [
+      "Quote first: size, average price, worst price, fee",
+      "You sign with a key your account approved",
+      "Kaash servers never see a private key",
+    ],
+    stat: { value: "0", label: "private keys on Kaash servers" },
+  },
+  {
+    id: "server",
+    n: "02",
+    title: "The server checks",
+    summary: "Six rules, then it forwards the order.",
+    items: [
+      "The signature belongs to a key your account approved",
+      "Price within 3% of the live mid",
+      "Slippage capped at 1.5%",
+      "Immediate-or-cancel only, expires in 20 seconds",
+      "Leverage within the venue's limit for that market",
+      "Transfers only to your own account",
+    ],
+    stat: { value: "20s", label: "before an unsent order expires" },
+  },
+  {
+    id: "venue",
+    n: "03",
+    title: "The venue fills",
+    summary: "Kaash reports what the venue did.",
+    items: [
+      "The fill, or the partial fill, as the venue reported it",
+      "If the venue goes silent, Kaash asks it what happened instead of guessing",
+      "A receipt for what it actually cost",
+    ],
+    stat: { value: "4", label: "venues traded" },
+  },
 ];
 
 export const FAQ = [

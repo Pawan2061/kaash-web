@@ -1,15 +1,16 @@
 import { Animations } from "./animations";
 import { Backdrop } from "./backdrop";
-import { FAQ, HOLD_LABEL, ORDER_CHECKS, SITE, STATS, VENUES } from "./content";
+import { FAQ, HOLD_LABEL, SITE, VENUES } from "./content";
 import { Faq } from "./faq";
 import { Features } from "./features";
 import { Footer } from "./footer";
 import { Hero } from "./hero";
 import { Nav } from "./nav";
+import { OrderSteps } from "./order-steps";
 import { getPrices } from "./prices";
 import { TwinBoard } from "./twin-board";
 import { getTwinBoard, type TwinBoard as Board } from "./twins";
-import { SectionHeader, VenueChip, sectionClass } from "./ui";
+import { SectionHeader, Tick, VenueChip, sectionClass } from "./ui";
 import { Waitlist } from "./waitlist";
 
 // Structured data: who we are, the site, and the FAQ (eligible for rich results).
@@ -152,38 +153,8 @@ function OrderPath() {
         lede="Kaash servers never hold a private key and never sign. Each order is signed on your phone, checked, then forwarded."
       />
 
-      <div className="ring-hairline mt-16 rounded-3xl bg-panel p-7 sm:p-8" data-reveal>
-        <p className="label">Checked on every order</p>
-        <ul className="mt-5 grid gap-x-12 md:grid-cols-2">
-          {ORDER_CHECKS.map((check) => (
-            <li key={check} className="flex items-center gap-4 border-t border-line py-4 text-[15px] leading-snug">
-              <Tick />
-              {check}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <dl className="mt-5 grid grid-cols-2 overflow-hidden rounded-3xl border border-line md:grid-cols-4" data-reveal>
-        {STATS.map((s, i) => (
-          <div
-            key={s.label}
-            className={`flex flex-col gap-2 p-7 ${i % 2 ? "border-l border-line" : ""} ${i > 1 ? "max-md:border-t max-md:border-line" : ""} ${i === 2 ? "md:border-l md:border-line" : ""}`}
-          >
-            <dt className="order-2 text-[13px] leading-snug text-muted">{s.label}</dt>
-            <dd className="order-1 text-5xl font-medium tabular-nums tracking-tight">{s.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <OrderSteps />
     </section>
-  );
-}
-
-function Tick() {
-  return (
-    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" role="img" aria-label="Yes" className="shrink-0">
-      <path d="M3.5 8.5l3 3 6-7" stroke="var(--color-accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
 
@@ -225,7 +196,7 @@ function VenueMatrix() {
                 {["Market data", "Orders"].map((h) => (
                   <td key={h} className={cell}>
                     <span className={mobileLabel}>{h}</span>
-                    <Tick />
+                    <Tick label="Yes" />
                   </td>
                 ))}
                 <td className={cell}>
