@@ -1,22 +1,25 @@
+import { cache } from "react";
+
 export type Price = { symbol: string; price: number; change: number };
 
 // `xyz:` markets are the HIP-3 stock and commodity perps; the rest are on Hyperliquid's own dex.
 const MARKETS = ["xyz:TSLA", "xyz:NVDA", "xyz:AAPL", "xyz:GOLD", "xyz:SILVER", "BTC", "ETH", "SOL", "HYPE"];
 
-// Shown when the API is unreachable. Values from 2026-10-05.
-const FALLBACK: Price[] = [
-  { symbol: "TSLA", price: 372.88, change: 0.0053 },
-  { symbol: "NVDA", price: 234.9, change: 0.0017 },
-  { symbol: "AAPL", price: 333.61, change: -0.0001 },
-  { symbol: "GOLD", price: 4140.9, change: 0.0001 },
-  { symbol: "SILVER", price: 60.49, change: 0.0007 },
-  { symbol: "BTC", price: 85479, change: 0.0086 },
-  { symbol: "ETH", price: 2703, change: 0.0078 },
-  { symbol: "SOL", price: 121.46, change: 0.0154 },
-  { symbol: "HYPE", price: 90.38, change: 0.0166 },
-];
+export type HlMarket = { symbol: string; markPx: number; prevDayPx: number; funding: number };
+export type Snapshot<T> = { rows: T[]; fetchedAt: number };
 
-async function fetchDex(dex?: string): Promise<Price[]> {
+// The venue's own `Date` header is cached with the body, so a response served from
+// the 60s cache still reports when it was read, not when the page rendered.
+export function fetchedAt(res: Response) {
+  return Date.parse(res.headers.get("date") ?? "") || Date.now();
+}
+
+// `Number("")` is 0, which would read as a real rate or price.
+export function num(s: unknown) {
+  return typeof s === "string" && s.trim() !== "" ? Number(s) : NaN;
+}
+
+async function fetchDex(dex?: string): Promise<Snapshot<HlMarket>> {
   const res = await fetch("https://api.hyperliquid.xyz/info", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -27,26 +30,39 @@ async function fetchDex(dex?: string): Promise<Price[]> {
   if (!res.ok) throw new Error(`Hyperliquid info ${res.status}`);
   const [meta, ctxs] = (await res.json()) as [
     { universe: { name: string }[] },
-    { markPx?: string; prevDayPx?: string }[],
+    { markPx?: string; prevDayPx?: string; funding?: string }[],
   ];
-  return meta.universe.map(({ name }, i) => {
-    const price = Number(ctxs[i]?.markPx);
-    const prev = Number(ctxs[i]?.prevDayPx);
-    return { symbol: name, price, change: price / prev - 1 };
-  });
+  return {
+    rows: meta.universe.map(({ name }, i) => ({
+      symbol: name,
+      markPx: num(ctxs[i]?.markPx),
+      prevDayPx: num(ctxs[i]?.prevDayPx),
+      funding: num(ctxs[i]?.funding),
+    })),
+    fetchedAt: fetchedAt(res),
+  };
 }
 
+// Both dexes, read once per render and shared by the prices and the twin board.
+// Rejects when either request fails.
+export const getHyperliquid = cache(async (): Promise<Snapshot<HlMarket>> => {
+  const [core, xyz] = await Promise.all([fetchDex(), fetchDex("xyz")]);
+  return { rows: [...core.rows, ...xyz.rows], fetchedAt: Math.min(core.fetchedAt, xyz.fetchedAt) };
+});
+
+// Empty when Hyperliquid is unreachable: consumers hide the price, never substitute one.
 export async function getPrices(): Promise<Price[]> {
   try {
-    const all = (await Promise.all([fetchDex(), fetchDex("xyz")])).flat();
-    const prices = MARKETS.flatMap((m) => {
-      const p = all.find((x) => x.symbol === m);
-      return p && Number.isFinite(p.price) && Number.isFinite(p.change)
-        ? [{ ...p, symbol: m.replace("xyz:", "") }]
+    const { rows } = await getHyperliquid();
+    return MARKETS.flatMap((m) => {
+      const r = rows.find((x) => x.symbol === m);
+      if (!r) return [];
+      const change = r.markPx / r.prevDayPx - 1;
+      return Number.isFinite(r.markPx) && Number.isFinite(change)
+        ? [{ symbol: m.replace("xyz:", ""), price: r.markPx, change }]
         : [];
     });
-    return prices.length ? prices : FALLBACK;
   } catch {
-    return FALLBACK;
+    return [];
   }
 }
