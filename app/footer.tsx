@@ -26,9 +26,9 @@ export function Footer() {
         <div className="grid gap-10 px-6 py-14 sm:px-14 lg:grid-cols-[1.5fr_1fr]">
           <div>
             <p className="text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
-              Many venues.
+              Trade the market,
               <br />
-              <span className="serif text-muted">One app.</span>
+              <span className="serif text-muted">not the venue.</span>
             </p>
             <p className="mt-6 max-w-sm text-xs leading-relaxed text-muted2">
               Kaash is on testnet today: orders use test funds. Perps carry liquidation and funding risk.

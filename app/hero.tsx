@@ -146,8 +146,12 @@ export function Hero({ twin }: { twin?: TwinRow }) {
             On testnet today
           </p>
 
-          <h1 data-intro data-hero-title className="display mt-7 text-[clamp(2.75rem,5.4vw,4.6rem)]">
-            Many venues. <span className="marker">One app.</span>
+          {/* Sized so each clause holds one line in the copy column: the break falls
+              on the comma, never inside the highlighted phrase. */}
+          <h1 data-intro data-hero-title className="display mt-7 text-[clamp(2.1rem,4.3vw,3.7rem)]">
+            Trade the market,
+            <br />
+            <span className="marker">not the venue.</span>
           </h1>
 
           <p data-intro className="mt-7 max-w-[30rem] text-[17px] leading-relaxed text-muted max-lg:mx-auto">

@@ -5,9 +5,9 @@
 export const SITE = {
   name: "Kaash",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.kaash.live",
-  title: "Kaash — Many venues. One app.",
+  title: "Kaash — Trade the market, not the venue.",
   shortTitle: "Kaash",
-  tagline: "Many venues. One app.",
+  tagline: "Trade the market, not the venue.",
   description:
     "Kaash is a mobile app for trading perps across venues. Trade stock, gold and crypto perps on Hyperliquid, Pacifica, Phoenix and GMTrade from one phone, see what each venue charges to hold, and open both sides of a gap with one button. Launching soon, on testnet today.",
   keywords: [

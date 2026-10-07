@@ -129,7 +129,7 @@ function Twins({ board }: { board: Board }) {
         label="Live twins"
         title={
           <>
-            One asset. Two venues. <span className="marker">Two funding rates.</span>
+            Long where it&apos;s cheap. <span className="marker">Short where it&apos;s dear.</span>
           </>
         }
         lede="When the same asset trades on two venues, each one charges its own rate to hold it. These are the rates right now on Hyperliquid and Pacifica, read from mainnet. Kaash shows this for every twin, with the 7-day and 30-day averages and the hours it takes for the gap to pay back the fees."
