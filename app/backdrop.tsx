@@ -12,14 +12,14 @@ gsap.registerPlugin(useGSAP, MotionPathPlugin, ScrollTrigger);
 
 // Ambient "wiring" behind the page. The centered column is opaque, so you only see
 // this in the side gutters: curves that arc out of the left gutter, pass behind
-// the page and re-emerge on the right, carrying venue logos and data packets.
+// the page and re-emerge on the right, carrying venue monograms and data packets.
 // It reads as one connected system the page sits on. It reacts to you:
 //   - the wiring leans toward the cursor and a faint light follows it in the gutters
 //   - scrolling speeds the traffic up with your scroll velocity, then it settles
 
 const VB_W = 1920;
 const VB_H = 1200;
-const RIDERS = 3; // venue logos per curve
+const RIDERS = 3; // venue monograms per curve
 const PACKETS = 2; // fast lime dots per curve
 
 const CURVES = [
@@ -65,7 +65,7 @@ export function Backdrop() {
         for (let k = 0; k < PACKETS; k++) along(`#${c.id}-p${k}`, c.dur * 0.42, (k + 0.5) / PACKETS);
       });
 
-      // Logos "breathe" so the stream doesn't feel mechanical.
+      // Monograms "breathe" so the stream doesn't feel mechanical.
       gsap.to("[data-rider]", {
         scale: 1.12,
         transformOrigin: "center",
@@ -130,21 +130,23 @@ export function Backdrop() {
                 id={c.id}
                 d={c.d}
                 fill="none"
-                stroke={`color-mix(in srgb, ${VENUES[i % VENUES.length].accent} 28%, transparent)`}
+                stroke="rgb(255 255 255 / 0.14)"
                 strokeWidth="1.2"
                 strokeDasharray="2 16"
                 strokeLinecap="round"
               />
               {Array.from({ length: PACKETS }).map((_, k) => (
-                <circle key={`p${k}`} id={`${c.id}-p${k}`} r="2" fill={VENUES[i % VENUES.length].accent} opacity="0.8" />
+                <circle key={`p${k}`} id={`${c.id}-p${k}`} r="2" fill="var(--color-accent)" opacity="0.8" />
               ))}
               {Array.from({ length: RIDERS }).map((_, k) => {
-                const venue = VENUES[(i + k * 2) % VENUES.length];
+                const venue = VENUES[(i + k) % VENUES.length];
                 return (
                   <g key={`r${k}`} id={`${c.id}-r${k}`}>
                     <g data-rider>
-                      <circle r="16" fill="#0f1115" stroke={`color-mix(in srgb, ${venue.accent} 55%, transparent)`} strokeWidth="1" />
-                      <image href={`/logos/${venue.slug}.svg`} x="-10" y="-10" width="20" height="20" />
+                      <circle r="16" fill="#0f1115" stroke="rgb(255 255 255 / 0.22)" strokeWidth="1" />
+                      <text y="3.5" textAnchor="middle" fontSize="9" fill="var(--color-muted)" fontFamily="var(--font-mono)">
+                        {venue.mono}
+                      </text>
                     </g>
                   </g>
                 );

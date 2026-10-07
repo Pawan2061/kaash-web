@@ -1,176 +1,150 @@
-// All copy and mock data for the landing page lives here.
+// All copy for the landing page lives here.
 
 // Site-wide SEO. `url` is the canonical origin used for OG images, the sitemap and
 // canonical links. Set NEXT_PUBLIC_SITE_URL in the deploy env to the real domain.
 export const SITE = {
   name: "Kaash",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.kaash.live",
-  title: "Kaash — Trade perps. Earn the funding. Stay guarded.",
+  title: "Kaash — Same perp. Two venues. One button.",
   shortTitle: "Kaash",
-  tagline: "Trade perps. Earn the funding. Stay guarded.",
+  tagline: "Same perp. Two venues. One button.",
   description:
-    "Kaash is a non-custodial mobile app for stock, gold and crypto perps. It checks mark, oracle and book before every order, scans funding across venues, and never holds your keys.",
+    "Kaash is a mobile app for delta-neutral perps. It lines up the same market across Hyperliquid, Pacifica, Phoenix and GMTrade, shows what each side costs to hold, and opens both legs with one button. Launching soon, on testnet today.",
   keywords: [
     "perps",
     "perpetual futures",
     "funding rate",
-    "funding arbitrage",
+    "funding rate comparison",
+    "cross-venue",
     "delta neutral",
     "Hyperliquid",
+    "Pacifica",
+    "Phoenix",
+    "GMTrade",
     "stock perps",
     "gold perps",
     "crypto trading app",
     "non-custodial",
-    "perp aggregator",
   ],
 };
 
-// ponytail: placeholder, points at the footer panel. Swap for the hosted form URL (Tally, Google Forms).
 export const WAITLIST_URL = "#waitlist";
 
-// Shows a "Sample" tag on the tweet wall and articles. Set to false once the real posts are in.
-export const MOCK_CONTENT = true;
-
 export const NAV_LINKS = [
-  { label: "Try it", href: "#check" },
-  { label: "Product", href: "#product" },
+  { label: "Live twins", href: "#twins" },
+  { label: "How it works", href: "#how" },
   { label: "Venues", href: "#venues" },
   { label: "FAQ", href: "#faq" },
 ];
 
-export const BUILT_ON = ["Hyperliquid", "Pacifica", "Phoenix", "Privy"];
+export type VenueId = "hl" | "pac" | "phx" | "gm";
 
-// Perps venues shown in the aggregator. `slug` maps to a real brand logo in
-// /public/logos (sourced from the web3icons set); `accent` is the brand hue used
-// for its connection lines, kept clear of the up/down funding colours.
-export type Venue = { name: string; slug: string; accent: string };
+// The single source for every place a venue appears. `wallet` is the kind of
+// account Kaash uses on the venue; `hold` is how the venue charges a position.
+export type Venue = {
+  id: VenueId;
+  name: string;
+  mono: string;
+  wallet: "Ethereum" | "Solana";
+  data: "live";
+  orders: "live";
+  hold: "funding" | "funding+borrow";
+};
+
 export const VENUES: Venue[] = [
-  { name: "Hyperliquid", slug: "hyperliquid", accent: "#50d2c1" },
-  { name: "dYdX", slug: "dydx", accent: "#c3c3cf" },
-  { name: "GMX", slug: "gmx", accent: "#3b9df8" },
-  { name: "Jupiter", slug: "jupiter", accent: "#22ccb8" },
-  { name: "Aevo", slug: "aevo", accent: "#6d4bff" },
-  { name: "Paradex", slug: "paradex", accent: "#cc38ff" },
+  { id: "hl", name: "Hyperliquid", mono: "HL", wallet: "Ethereum", data: "live", orders: "live", hold: "funding" },
+  { id: "pac", name: "Pacifica", mono: "PAC", wallet: "Solana", data: "live", orders: "live", hold: "funding" },
+  { id: "phx", name: "Phoenix", mono: "PX", wallet: "Solana", data: "live", orders: "live", hold: "funding" },
+  { id: "gm", name: "GMTrade", mono: "GM", wallet: "Solana", data: "live", orders: "live", hold: "funding+borrow" },
 ];
+
+export const VENUE: Record<VenueId, Venue> = Object.fromEntries(VENUES.map((v) => [v.id, v])) as Record<VenueId, Venue>;
+
+export const HOLD_LABEL: Record<Venue["hold"], string> = {
+  funding: "Funding",
+  "funding+borrow": "Funding + borrowing fee",
+};
 
 export const FEATURES = [
   {
-    id: "guard",
-    label: "Guard",
-    title: "Know before the wick.",
-    body: "Kaash checks mark, oracle and book before you trade, and warns you before one bad print liquidates you.",
+    id: "button",
+    label: "One button",
+    title: "Both legs at once.",
+    body: "One button opens the long and the short together and holds them as one position. Use the leverage each venue allows.",
   },
   {
-    id: "funding",
-    label: "Funding",
-    title: "Get paid to hold.",
-    body: "Scan funding across markets and venues, then open a delta-neutral position to collect it. Range and negative hours shown, not just the headline rate.",
+    id: "twins",
+    label: "Twins",
+    title: "Same name is not the same asset.",
+    body: "Kaash pairs two markets only after a person confirms their oracle prices agree. A lookalike with a different price is not a twin.",
   },
   {
-    id: "venues",
-    label: "Venues",
-    title: "Two venues, one position.",
-    body: "Kaash watches both legs of a hedge as one position. If one leg fails, you close the other with one tap.",
+    id: "hold",
+    label: "Hold cost",
+    title: "What each side costs per hour.",
+    body: "Funding, and a borrowing fee where the venue charges one, shown for long and short: now, 7-day average and 30-day average.",
   },
   {
-    id: "custody",
-    label: "Custody",
-    title: "Your keys never leave.",
-    body: "The trading key is created on your phone. It can place and cancel orders, but it cannot withdraw. Revoke it any time.",
+    id: "carry",
+    label: "Carry",
+    title: "How long until the gap pays the fees.",
+    body: "Long on one venue, short on the other: delta-neutral. Kaash shows which way round, the net hourly rate, the round-trip fees and the breakeven hours.",
+  },
+  {
+    id: "health",
+    label: "Health",
+    title: "Grey means do not trust it.",
+    body: "Every market is live, empty, stale or unavailable. A price that is not live is shown grey and you cannot trade on it.",
   },
   {
     id: "receipt",
     label: "Receipt",
     title: "What it actually cost.",
-    body: "Every fill comes with a receipt: what you asked for, what you got, and the fees and slippage in between.",
+    body: "Before you sign: size, average price, worst price, fee, and whether your full size fills. After: the fill, or the partial fill, as the venue reported it.",
   },
+] as const;
+
+export const ORDER_CHECKS = [
+  "Signed by a key your account approved",
+  "Price within 3% of the live mid",
+  "Slippage capped at 1.5%",
+  "Immediate-or-cancel only, expires in 20 seconds",
+  "Leverage within the venue's limit for that market",
+  "Transfers only to your own account",
+  "If the venue goes silent, Kaash asks it what happened instead of guessing",
 ];
 
-export type Tweet = { name: string; handle: string; text: string };
-
-// Mock posts from invented accounts. Replace with real post data.
-export const TWEETS: Tweet[] = [
-  {
-    name: "Sample Trader",
-    handle: "@trader_one",
-    text: "Got the alert on my phone before the wick hit. Reduced in one tap. This is what a perps app should do.",
-  },
-  {
-    name: "Placeholder Desk",
-    handle: "@desk_two",
-    text: "Finally an app that tells me the funding range and how many hours it went negative, instead of a single APR that is gone by the time I open the position.",
-  },
-  {
-    name: "Example Anon",
-    handle: "@anon_three",
-    text: "Clear to trade. Three reasons. Done.",
-  },
-  {
-    name: "Sample Hedger",
-    handle: "@hedger_four",
-    text: "Long the stock perp on one venue, short on another. Kaash shows it as one position and watches both legs. I used to run a bot for this.",
-  },
-  {
-    name: "Placeholder Labs",
-    handle: "@labs_five",
-    text: "Stock and gold perps trade all weekend. Nobody told you how far the mark had drifted from Friday's close until now.",
-  },
-  {
-    name: "Example Trader",
-    handle: "@trader_six",
-    text: "The receipt shows what I asked for, what I got and what it cost. No rounding in the app's favour.",
-  },
-  {
-    name: "Sample Builder",
-    handle: "@builder_seven",
-    text: "Trading key lives on the phone and cannot withdraw. That is the right custody model for a mobile perps app.",
-  },
-  {
-    name: "Placeholder Fund",
-    handle: "@fund_eight",
-    text: "Grey price means don't trust it yet. Small detail, saves real money.",
-  },
-  {
-    name: "Example Carry",
-    handle: "@carry_nine",
-    text: "Collected funding on gold for two weeks, delta-neutral, from my phone. The scanner filtered out the thin markets that looked great on paper.",
-  },
-  {
-    name: "Sample Anon",
-    handle: "@anon_ten",
-    text: "Calm app. Loud only when something is wrong.",
-  },
-];
-
-export const ARTICLES = [
-  {
-    title: "One bad print, 960 liquidations.",
-    body: "A single print on a stock perp wiped out $57.4M of positions. We walk through what the mark, the oracle and the book each said at the time, and what a trader could have seen first.",
-    href: "#",
-  },
-  {
-    title: "Funding is not free money.",
-    body: "Twenty-one days of hourly funding data: where the baseline rate ends and real demand begins, why the top of the list is noise, and how long a delta-neutral position takes to break even.",
-    href: "#",
-  },
+export const STATS = [
+  { value: "4", label: "venues traded" },
+  { value: "1", label: "button for both legs" },
+  { value: "20s", label: "before an unsent order expires" },
+  { value: "0", label: "private keys on Kaash servers" },
 ];
 
 export const FAQ = [
   {
     q: "Does Kaash hold my funds?",
-    a: "No. Kaash is non-custodial. Your money stays in your own wallet and your own venue accounts. The trading key is created on your phone; it can place and cancel orders but cannot withdraw. You can revoke it at any time.",
+    a: "No. Your money stays in your own wallet and your own venue accounts. The wallet is created by Privy and only you control it. Kaash servers never hold a private key: your phone signs each order, and the server checks it and forwards it. Kaash refuses a transfer to any account but your own.",
   },
   {
-    q: "Where does the funding yield come from?",
-    a: "From perp funding payments. When longs pay shorts, a short perp held against the same asset collects that payment without taking price exposure. Rates change every hour and can turn negative, so Kaash shows the range and the negative hours alongside the average.",
+    q: "What is a twin?",
+    a: "The same asset listed as a perp on two or more venues, for example gold on Hyperliquid and on Pacifica. Each venue charges its own rate to hold a position, so the same exposure can cost different amounts. Kaash pairs markets only after their prices are confirmed to agree.",
   },
   {
-    q: "Which markets and venues can I trade?",
-    a: "Stock, gold and crypto perps on Hyperliquid, including markets such as TSLA, NVDA and gold. Pacifica market data is live alongside it, and more venues follow. Kaash is on testnet today.",
+    q: "Does Kaash open both legs for me?",
+    a: "Yes. Pick a twin and press one button: Kaash opens the long on one venue and the short on the other together, and shows them as one position. You can also open each leg yourself. A rate can change sign, and a position on one venue can be liquidated while the other is fine, so watch both.",
   },
   {
-    q: "What are the risks?",
-    a: "Perps can be liquidated, funding can flip against you, and a venue or its oracle can fail. Kaash checks for these and warns you, but it cannot remove them. Perp trading is not offered in the US, UK, EU or Canada.",
+    q: "Which venues and markets?",
+    a: "Hyperliquid, Pacifica, Phoenix and GMTrade, for market data and orders. Markets include crypto perps and stock and commodity perps such as TSLA, NVDA, gold and oil.",
+  },
+  {
+    q: "Can I use leverage?",
+    a: "Yes, up to what each venue allows for that market. Leverage brings liquidation risk on each leg separately.",
+  },
+  {
+    q: "Is it live?",
+    a: "Not yet. Kaash is launching soon and runs on testnet today, with test funds.",
   },
 ];
 
@@ -178,16 +152,16 @@ export const FOOTER_COLUMNS = [
   {
     title: "Product",
     links: [
-      { label: "Kaash for mobile", href: "#app" },
-      { label: "Kaash Check", href: "#app" },
+      { label: "Live twins", href: "#twins" },
+      { label: "How it works", href: "#how" },
       { label: "Waitlist", href: WAITLIST_URL },
     ],
   },
   {
     title: "Explore",
     links: [
-      { label: "Guard", href: "#product" },
-      { label: "Funding", href: "#funding" },
+      { label: "The order path", href: "#order-path" },
+      { label: "Venues", href: "#venues" },
       { label: "FAQ", href: "#faq" },
     ],
   },

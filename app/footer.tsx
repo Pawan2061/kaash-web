@@ -1,7 +1,7 @@
 "use client";
 
 import { AsciiMark } from "./ascii-mark";
-import { BUILT_ON, FOOTER_COLUMNS } from "./content";
+import { FOOTER_COLUMNS } from "./content";
 import { Logo } from "./logo";
 
 export function Footer() {
@@ -22,27 +22,16 @@ export function Footer() {
           </button>
         </div>
 
-        {/* Built on */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-6 py-5 sm:px-14">
-          <span className="font-mono text-xs tracking-wider text-muted">built on</span>
-          {BUILT_ON.map((name) => (
-            <span key={name} className="text-sm text-fg/70">
-              {name}
-            </span>
-          ))}
-        </div>
-
         {/* Columns + tagline */}
         <div className="grid gap-10 px-6 py-14 sm:px-14 lg:grid-cols-[1.5fr_1fr]">
           <div>
             <p className="text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
-              Check the market.
+              Find the twin.
               <br />
-              <span className="serif text-muted">Then trade it.</span>
+              <span className="serif text-muted">Open both legs.</span>
             </p>
             <p className="mt-6 max-w-sm text-xs leading-relaxed text-muted2">
-              Kaash is on testnet. Perps carry liquidation and funding risk. Perp trading is not offered in the
-              US, UK, EU or Canada.
+              Kaash is on testnet today: orders use test funds. Perps carry liquidation and funding risk.
             </p>
           </div>
           <nav aria-label="Footer" className="flex gap-16">
@@ -66,7 +55,7 @@ export function Footer() {
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-6 py-5 font-mono text-[11px] tracking-wider text-muted2 sm:px-14">
           <span>© {new Date().getFullYear()} Kaash</span>
           <span className="flex items-center gap-2">
-            <span className="live-dot" aria-hidden /> On testnet · no funds at risk
+            <span className="live-dot" aria-hidden /> Launching soon · on testnet today
           </span>
         </div>
 

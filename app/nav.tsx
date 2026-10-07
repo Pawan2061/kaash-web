@@ -18,7 +18,7 @@ const pct = new Intl.NumberFormat("en-US", { style: "percent", minimumFractionDi
 //   - transparent at the top; tightens into frosted glass once you scroll
 //   - slides away while you scroll down, comes back the moment you scroll up
 //   - a pill glides under whichever link you hover, resting on the section in view
-//   - a live price chip cycles through the markets
+//   - a live price chip cycles through the markets; no prices, no chip
 //   - the CTA is magnetic; on phones the links fold into an animated sheet
 export function Nav({ prices }: { prices: Price[] }) {
   const [scrolled, setScrolled] = useState(false);
@@ -184,7 +184,7 @@ export function Nav({ prices }: { prices: Price[] }) {
           {live && (
             <a
               href="#venues"
-              aria-label="Live prices"
+              aria-label="Hyperliquid mainnet prices"
               className="hidden h-9 items-center gap-2 overflow-hidden rounded-full border border-line bg-bg/50 px-3 font-mono text-[11px] tabular-nums lg:flex"
             >
               <span className="live-dot shrink-0" aria-hidden />

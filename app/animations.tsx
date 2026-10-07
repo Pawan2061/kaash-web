@@ -15,9 +15,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 //   [data-hero-title]   the h1; its lines rise out of a mask
 //   [data-split]        section headlines; lines rise out of a mask on scroll
 //   [data-reveal]       fade + lift on scroll
-//   [data-count]        number counts up from 0 on scroll (data-count = target)
 //   [data-spotlight]    gets --mx/--my from the pointer for the .spotlight glow
-//   [data-marquee]      infinite horizontal loop, value = seconds per loop
 //   [data-parallax]     drifts by value (yPercent) while scrolling through
 //   [data-magnetic]     leans toward the cursor while hovered
 export function Animations() {
@@ -102,37 +100,6 @@ export function Animations() {
         once: true,
         onEnter: (els) =>
           gsap.to(els, { autoAlpha: 1, y: 0, duration: 1, ease: "expo.out", stagger: 0.08 }),
-      });
-
-      // ---- Count-ups --------------------------------------------------------
-      gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
-        const target = Number(el.dataset.count);
-        const o = { v: 0 };
-        el.textContent = "0";
-        gsap.to(o, {
-          v: target,
-          duration: 1.6,
-          ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 90%", once: true },
-          onUpdate: () => {
-            el.textContent = String(Math.round(o.v));
-          },
-        });
-      });
-
-      // ---- Marquees: the track holds two copies, so -50% loops seamlessly ----
-      gsap.utils.toArray<HTMLElement>("[data-marquee]").forEach((track) => {
-        const loop = gsap.to(track, {
-          xPercent: -50,
-          duration: Number(track.dataset.marquee),
-          ease: "none",
-          repeat: -1,
-        });
-        // [data-marquee-hover]: glide to a stop while hovered, pick back up after.
-        if (track.hasAttribute("data-marquee-hover")) {
-          track.addEventListener("pointerenter", () => gsap.to(loop, { timeScale: 0, duration: 0.8, ease: "power2.out" }));
-          track.addEventListener("pointerleave", () => gsap.to(loop, { timeScale: 1, duration: 0.8, ease: "power2.in" }));
-        }
       });
 
       // ---- Magnetic buttons -------------------------------------------------

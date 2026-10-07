@@ -65,3 +65,15 @@ export function SectionHeader({
     </header>
   );
 }
+
+// Venue mark. Monograms for all four, as in the mobile app, so the set is consistent.
+export function VenueChip({ mono, className = "" }: { mono: string; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`inline-grid h-7 min-w-9 shrink-0 place-items-center rounded-md border border-line-strong bg-bg px-1.5 font-mono text-[10px] font-medium tracking-wider text-fg ${className}`}
+    >
+      {mono}
+    </span>
+  );
+}

@@ -2,21 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import marketScreen from "@/public/screens/market.png";
-import { VENUES, type Venue } from "./content";
+import checkScreen from "@/public/screens/check.png";
+import { HOLD_LABEL, VENUES, type Venue } from "./content";
 import { EmailForm } from "./email-form";
 import type { Price } from "./prices";
 import { Arrow } from "./ui";
 import { pageZoom } from "./zoom";
 
-// The hero: the Kaash app, with every venue plugged into it.
+// The hero: the Kaash app, with its four venues plugged into it.
 //
-// The phone (the real app screen) sits at the centre of a small field of venue
-// nodes. Each node is tethered to a port on the phone's edge; quote packets run
-// down the threads, and when one lands the phone's edge glows in that venue's
-// colour and a notification slides down the screen. It's physical:
+// The phone (the real order ticket) sits at the centre of a small field of venue
+// nodes. Each node is tethered to a port on the phone's edge; packets run down the
+// threads, and when Hyperliquid's lands a notification with its BTC mark slides
+// down the screen. It's physical:
 //   - nodes drift around a home on a spring and lean toward the cursor
-//   - hover a node to light its thread and read its (demo) quote
+//   - hover a node to light its thread and read its wallet and hold-cost type
 //   - drag a node to stretch its thread; let go and it flings home
 //   - click empty space for a shockwave
 //   - the phone tilts toward the cursor
@@ -37,15 +37,15 @@ type Node = {
 };
 
 const HOMES: [number, number][] = [
-  [0.09, 0.16],
-  [0.04, 0.5],
-  [0.11, 0.84],
-  [0.91, 0.2],
-  [0.96, 0.53],
-  [0.89, 0.86],
+  [0.07, 0.24],
+  [0.09, 0.74],
+  [0.93, 0.28],
+  [0.91, 0.78],
 ];
-const PORTS = [0.28, 0.5, 0.72, 0.3, 0.52, 0.74];
+const PORTS = [0.34, 0.64, 0.36, 0.66];
+const LEFT = HOMES.length / 2;
 
+// Spreads the nodes' drift phases so they never move in step.
 function hash(s: string) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
@@ -57,15 +57,6 @@ function hash(s: string) {
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const qb = (a: number, c: number, b: number, t: number) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * c + t * t * b;
-
-// Demo quote per venue, around the live BTC price.
-const quote = (v: Venue, btc: number) => ({
-  price: btc * (1 + (hash(`${v.slug}|m`) - 0.5) * 0.0009),
-  spread: 0.4 + hash(`${v.slug}|s`) * 4,
-  funding: -8 + hash(`${v.slug}|f`) * 40,
-});
-
-type Toast = { id: number; venue: Venue };
 
 export function Hero({ prices }: { prices: Price[] }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -79,10 +70,10 @@ export function Hero({ prices }: { prices: Price[] }) {
 
   const [hover, setHover] = useState<number | null>(null);
   const hoverRef = useRef<number | null>(null);
-  const [toast, setToast] = useState<Toast | null>(null);
+  const [toast, setToast] = useState(0);
   const [notify, setNotify] = useState(false);
 
-  const btc = prices.find((p) => p.symbol === "BTC")?.price ?? 85_000;
+  const btc = prices.find((p) => p.symbol === "BTC")?.price;
 
   useEffect(() => {
     hoverRef.current = hover;
@@ -98,15 +89,15 @@ export function Hero({ prices }: { prices: Price[] }) {
     let z = pageZoom();
     const nodes: Node[] = VENUES.map((venue, i) => ({
       venue,
-      side: i < 3 ? -1 : 1,
+      side: i < LEFT ? -1 : 1,
       home: HOMES[i],
       port: PORTS[i],
       x: HOMES[i][0] * W,
       y: HOMES[i][1] * H,
       vx: 0,
       vy: 0,
-      phase: hash(venue.slug) * Math.PI * 2,
-      packets: [hash(`${venue.slug}a`), hash(`${venue.slug}b`)],
+      phase: hash(venue.id) * Math.PI * 2,
+      packets: [hash(`${venue.id}a`), hash(`${venue.id}b`)],
     }));
 
     const pointer = { x: -1e4, y: -1e4, inside: false };
@@ -127,14 +118,13 @@ export function Hero({ prices }: { prices: Price[] }) {
     const land = (n: Node, now: number) => {
       const g = glow.current;
       if (g) {
-        g.style.setProperty("--glow", n.venue.accent);
         g.classList.remove("hero-bar-glow");
         void g.offsetWidth;
         g.classList.add("hero-bar-glow");
       }
-      if (now - lastToast > 2600) {
+      if (n.venue.id === "hl" && now - lastToast > 2600) {
         lastToast = now;
-        setToast({ id: ++toastId, venue: n.venue });
+        setToast(++toastId);
       }
     };
 
@@ -329,8 +319,6 @@ export function Hero({ prices }: { prices: Price[] }) {
     };
   }, []);
 
-  const tq = toast ? quote(toast.venue, btc) : null;
-
   return (
     <section id="top" className="relative overflow-hidden border-b border-line">
       <div
@@ -344,7 +332,7 @@ export function Hero({ prices }: { prices: Price[] }) {
         <div className="relative z-10 max-lg:text-center">
           <p
             data-intro
-            className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[13px] text-muted backdrop-blur"
+            className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 whitespace-nowrap rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[13px] text-muted backdrop-blur sm:rounded-full"
           >
             <PhoneGlyph />
             iPhone &amp; Android
@@ -352,15 +340,17 @@ export function Hero({ prices }: { prices: Price[] }) {
             <span className="flex items-center gap-2 text-fg">
               <span className="live-dot" aria-hidden /> Launching soon
             </span>
+            <span className="h-3 w-px bg-white/15" />
+            On testnet today
           </p>
 
           <h1 data-intro data-hero-title className="display mt-7 text-[clamp(2.75rem,5.4vw,4.6rem)]">
-            Every perp venue. One <span className="marker">guarded</span> app.
+            Same perp. Two venues. <span className="marker">One button.</span>
           </h1>
 
           <p data-intro className="mt-7 max-w-[30rem] text-[17px] leading-relaxed text-muted max-lg:mx-auto">
-            Stock, gold and crypto perps in your pocket. Kaash checks mark, oracle and book before every order,
-            finds the funding worth collecting, and never holds your keys.
+            Kaash finds the same market on two venues, shows what each side costs to hold, and opens both legs at
+            once: long the cheaper side, short the dearer side. Delta-neutral, from your phone.
           </p>
 
           <div data-intro className="mt-9 flex min-h-[78px] flex-wrap items-start gap-3 max-lg:justify-center">
@@ -371,11 +361,11 @@ export function Hero({ prices }: { prices: Price[] }) {
             ) : (
               <>
                 <button type="button" onClick={() => setNotify(true)} data-magnetic className="btn btn-primary px-6 py-3">
-                  <span className="relative">Notify me at launch</span>
+                  <span className="relative">Get notified at launch</span>
                   <Arrow className="relative" />
                 </button>
-                <a href="#check" data-magnetic className="btn btn-ghost px-6 py-3">
-                  <span className="relative">Try Kaash Check</span>
+                <a href="#twins" data-magnetic className="btn btn-ghost px-6 py-3">
+                  <span className="relative">See live twins</span>
                   <Arrow className="relative" />
                 </a>
               </>
@@ -386,7 +376,7 @@ export function Hero({ prices }: { prices: Price[] }) {
             data-intro
             className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-muted max-lg:justify-center"
           >
-            {["Non-custodial", "Keys stay on your phone", "Checks before every order"].map((t) => (
+            {["Your phone signs every order", "Kaash servers never hold a key", "Quote before you sign"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden>
                   <path d="M3.5 8.5l3 3 6-7" stroke="var(--color-muted)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -402,14 +392,14 @@ export function Hero({ prices }: { prices: Price[] }) {
           <div ref={stage} className="relative mx-auto h-[34rem] w-full max-w-[34rem] sm:h-[37rem]">
             <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
               {VENUES.map((v, i) => (
-                <g key={v.slug}>
+                <g key={v.id}>
                   <path
                     ref={(p) => {
                       threadEls.current[i] = p;
                     }}
                     fill="none"
-                    stroke={v.accent}
-                    strokeOpacity={hover === i ? 0.8 : 0.25}
+                    stroke="var(--color-fg)"
+                    strokeOpacity={hover === i ? 0.7 : 0.22}
                     strokeWidth={hover === i ? 1.6 : 1}
                     strokeDasharray={hover === i ? undefined : "3 5"}
                     className="transition-[stroke-opacity,stroke-width] duration-300"
@@ -421,7 +411,7 @@ export function Hero({ prices }: { prices: Price[] }) {
                         (packetEls.current[i] ??= [])[k] = c;
                       }}
                       r={hover === i ? 3.5 : 2.5}
-                      fill={v.accent}
+                      fill="var(--color-accent)"
                       opacity="0"
                     />
                   ))}
@@ -440,12 +430,12 @@ export function Hero({ prices }: { prices: Price[] }) {
                 <span
                   ref={glow}
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-[16.35%/7.8%] opacity-0"
+                  className="pointer-events-none absolute inset-0 rounded-[16.35%/7.8%] opacity-0 [--glow:var(--color-accent)]"
                 />
                 <Image
-                  src={marketScreen}
-                  alt="The Kaash app: a live Bitcoin price, a Healthy market check and venue comparison"
-                  priority
+                  src={checkScreen}
+                  alt="The Kaash order ticket: a $150 long on Hyperliquid with average price, worst price and fees"
+                  loading="eager"
                   sizes="240px"
                   className="relative w-full rounded-[16.35%/7.8%] shadow-[0_60px_120px_-30px_rgb(0_0_0/0.95)]"
                 />
@@ -454,34 +444,19 @@ export function Hero({ prices }: { prices: Price[] }) {
                   className="pointer-events-none absolute inset-0 rounded-[16.35%/7.8%] bg-[linear-gradient(115deg,transparent_35%,rgb(255_255_255/0.06)_48%,transparent_60%)]"
                 />
 
-                {/* incoming-quote notification */}
-                {toast && tq && (
+                {toast > 0 && btc !== undefined && (
                   <div
-                    key={toast.id}
+                    key={toast}
                     aria-hidden
                     className="absolute inset-x-[6%] top-[7.5%] animate-[toast_2.4s_var(--ease-out-expo)_forwards] rounded-[14px] border border-white/10 bg-[#1a1d22]/90 p-2.5 shadow-[0_10px_30px_-10px_rgb(0_0_0/0.9)] backdrop-blur-xl"
                   >
                     <div className="flex items-center gap-2">
-                      <span
-                        className="grid size-6 shrink-0 place-items-center rounded-md bg-[#0d0f12]"
-                        style={{ boxShadow: `inset 0 0 0 1px ${toast.venue.accent}55` }}
-                      >
-                        <span
-                          className="size-3.5 bg-contain bg-center bg-no-repeat"
-                          style={{ backgroundImage: `url(/logos/${toast.venue.slug}.svg)` }}
-                        />
+                      <span className="grid size-6 shrink-0 place-items-center rounded-md bg-[#0d0f12] font-mono text-[8px] text-fg shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]">
+                        HL
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-center justify-between text-[10px] text-muted">
-                          <span>Kaash · {toast.venue.name}</span>
-                          <span>now</span>
-                        </span>
-                        <span className="mt-0.5 flex items-center justify-between text-[11px] text-fg">
-                          <span className="tabular-nums">
-                            BTC {usd.format(tq.price)} · {tq.spread.toFixed(1)}bp
-                          </span>
-                          <span className="text-up">✓ checked</span>
-                        </span>
+                        <span className="block text-[10px] text-muted">Hyperliquid mainnet</span>
+                        <span className="mt-0.5 block text-[11px] tabular-nums text-fg">BTC mark {usd.format(btc)}</span>
                       </span>
                     </div>
                   </div>
@@ -490,69 +465,50 @@ export function Hero({ prices }: { prices: Price[] }) {
             </div>
 
             {/* venue nodes */}
-            {VENUES.map((v, i) => {
-              const q = quote(v, btc);
-              const left = i < 3;
-              return (
-                <button
-                  key={v.slug}
-                  ref={(b) => {
-                    nodeEls.current[i] = b;
-                  }}
-                  type="button"
-                  data-node={i}
-                  aria-label={`${v.name}: demo BTC quote`}
-                  onFocus={() => setHover(i)}
-                  onBlur={() => setHover(null)}
-                  className="absolute left-0 top-0 z-10 cursor-grab touch-none select-none active:cursor-grabbing"
-                  style={{ transform: "translate(-200px,-200px)" }}
+            {VENUES.map((v, i) => (
+              <button
+                key={v.id}
+                ref={(b) => {
+                  nodeEls.current[i] = b;
+                }}
+                type="button"
+                data-node={i}
+                aria-label={`${v.name}: ${v.wallet} wallet, hold cost is ${HOLD_LABEL[v.hold].toLowerCase()}`}
+                onFocus={() => setHover(i)}
+                onBlur={() => setHover(null)}
+                className="absolute left-0 top-0 z-10 cursor-grab touch-none select-none active:cursor-grabbing"
+                style={{ transform: "translate(-200px,-200px)" }}
+              >
+                <span
+                  className={`grid size-11 place-items-center rounded-full border bg-[#0d0f12]/90 font-mono text-[10px] font-medium tracking-wider text-fg backdrop-blur transition-[transform,border-color,box-shadow] duration-300 ease-[var(--ease-out-expo)] ${
+                    hover === i
+                      ? "scale-125 border-white/50 shadow-[0_0_36px_-6px_rgb(255_255_255/0.5)]"
+                      : "border-white/20 shadow-[0_0_16px_-6px_rgb(255_255_255/0.4)]"
+                  }`}
                 >
+                  {v.mono}
+                </span>
+                {hover === i && (
                   <span
-                    className={`grid size-11 place-items-center rounded-full border bg-[#0d0f12]/90 backdrop-blur transition-transform duration-300 ease-[var(--ease-out-expo)] ${
-                      hover === i ? "scale-125" : ""
+                    className={`pointer-events-none absolute top-1/2 z-20 w-44 -translate-y-1/2 animate-[verdict-in_0.35s_var(--ease-out-expo)] rounded-2xl border border-white/10 bg-[#0d0f12]/95 p-3.5 text-left shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] backdrop-blur-xl ${
+                      i < LEFT ? "left-[calc(100%+12px)]" : "right-[calc(100%+12px)]"
                     }`}
-                    style={{
-                      borderColor: `color-mix(in srgb, ${v.accent} ${hover === i ? 80 : 40}%, transparent)`,
-                      boxShadow: `0 0 ${hover === i ? 36 : 16}px -6px ${v.accent}`,
-                    }}
                   >
-                    <span
-                      className="size-5 bg-contain bg-center bg-no-repeat"
-                      style={{ backgroundImage: `url(/logos/${v.slug}.svg)` }}
-                    />
-                  </span>
-                  {hover === i && (
-                    <span
-                      className={`pointer-events-none absolute top-1/2 z-20 w-48 -translate-y-1/2 animate-[verdict-in_0.35s_var(--ease-out-expo)] rounded-2xl border border-white/10 bg-[#0d0f12]/95 p-3.5 text-left shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] backdrop-blur-xl ${
-                        left ? "left-[calc(100%+12px)]" : "right-[calc(100%+12px)]"
-                      }`}
-                    >
-                      <span className="flex items-center justify-between">
-                        <span className="text-sm font-medium">{v.name}</span>
-                        <span className="text-[10px] text-muted2">demo quote</span>
+                    <span className="block text-sm font-medium">{v.name}</span>
+                    <span className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+                      <span>
+                        <span className="block text-muted2">Wallet</span>
+                        <span className="text-fg">{v.wallet}</span>
                       </span>
-                      <span className="mt-2 grid grid-cols-3 gap-2 text-[11px]">
-                        <span>
-                          <span className="block text-muted2">BTC</span>
-                          <span className="tabular-nums text-fg">{usd.format(q.price)}</span>
-                        </span>
-                        <span>
-                          <span className="block text-muted2">Spread</span>
-                          <span className="tabular-nums text-fg">{q.spread.toFixed(1)}bp</span>
-                        </span>
-                        <span>
-                          <span className="block text-muted2">Funding</span>
-                          <span className={`tabular-nums ${q.funding < 0 ? "text-down" : "text-up"}`}>
-                            {q.funding >= 0 ? "+" : ""}
-                            {q.funding.toFixed(1)}%
-                          </span>
-                        </span>
+                      <span>
+                        <span className="block text-muted2">Hold cost</span>
+                        <span className="text-fg">{HOLD_LABEL[v.hold]}</span>
                       </span>
                     </span>
-                  )}
-                </button>
-              );
-            })}
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
           <p className="mt-2 text-center text-xs text-muted2 max-md:hidden">
             Hover a venue, drag it, or click anywhere around the phone.

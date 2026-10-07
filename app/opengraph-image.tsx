@@ -20,16 +20,13 @@ async function googleFont(family: string, weight: number, text: string) {
   }
 }
 
-// A price line that wicks once — the hero chart in miniature.
-const CHART = Array.from({ length: 48 }, (_, i) => {
-  const y = 150 - i * 1.4 + 14 * Math.sin(i * 0.5) + 6 * Math.sin(i * 1.3 + 1);
-  return { x: i * 10, y: i === 33 ? y + 110 : y };
-});
-const LINE = CHART.map((p, i) => `${i ? "L" : "M"}${p.x} ${p.y.toFixed(1)}`).join(" ");
+// One asset on two venues: two lines that track each other with a gap between.
+const line = (lift: number) =>
+  Array.from({ length: 48 }, (_, i) => `${i ? "L" : "M"}${i * 10} ${(170 - lift * i + 12 * Math.sin(i * 0.4)).toFixed(1)}`).join(" ");
 
 export default async function OpengraphImage() {
-  const headline = "Trade perps.Earn the funding.Stay guarded.";
-  const small = "CLEAR TO TRADEStock, gold & crypto perps · Non-custodial";
+  const headline = "Same perp.Two venues.One button.";
+  const small = "LAUNCHING SOON · ON TESTNET TODAYHyperliquid · Pacifica · Phoenix · GMTrade";
   const [display, brand, mono] = await Promise.all([
     googleFont("Geist", 500, headline),
     googleFont("Space+Grotesk", 700, "kaash"),
@@ -59,7 +56,7 @@ export default async function OpengraphImage() {
           position: "relative",
         }}
       >
-        {/* chart, bottom right */}
+        {/* twin lines, bottom right */}
         <svg
           width="560"
           height="300"
@@ -67,8 +64,8 @@ export default async function OpengraphImage() {
           style={{ position: "absolute", right: 40, bottom: 70 }}
           fill="none"
         >
-          <path d={LINE} stroke="#c8f169" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-          <circle cx={CHART[47].x} cy={CHART[47].y} r="7" fill="#c8f169" />
+          <path d={line(0.6)} stroke="#eef0f2" strokeOpacity="0.5" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+          <path d={line(2)} stroke="#c8f169" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         </svg>
 
         {/* wordmark */}
@@ -87,9 +84,9 @@ export default async function OpengraphImage() {
 
         {/* headline */}
         <div style={{ display: "flex", flexDirection: "column", fontSize: 84, fontWeight: 500, letterSpacing: -4, lineHeight: 1 }}>
-          <span>Trade perps.</span>
-          <span style={{ color: "rgba(238,240,242,0.62)" }}>Earn the funding.</span>
-          <span>Stay guarded.</span>
+          <span>Same perp.</span>
+          <span style={{ color: "rgba(238,240,242,0.62)" }}>Two venues.</span>
+          <span>One button.</span>
         </div>
 
         {/* footer row */}
@@ -108,9 +105,9 @@ export default async function OpengraphImage() {
             }}
           >
             <div style={{ width: 10, height: 10, borderRadius: 99, background: "#c8f169" }} />
-            CLEAR TO TRADE
+            LAUNCHING SOON · ON TESTNET TODAY
           </div>
-          <span style={{ color: "#9aa2ad" }}>Stock, gold & crypto perps · Non-custodial</span>
+          <span style={{ color: "#9aa2ad" }}>Hyperliquid · Pacifica · Phoenix · GMTrade</span>
         </div>
       </div>
     ),
