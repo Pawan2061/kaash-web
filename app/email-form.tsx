@@ -6,9 +6,10 @@ import gsap from "gsap";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // The waitlist email capture, shared by the hero and the closing CTA. Posts
-// `{email}` as JSON to NEXT_PUBLIC_WAITLIST_ENDPOINT. With no endpoint set the
+// `{email}` as JSON to the site's own route (app/api/waitlist), or to
+// NEXT_PUBLIC_WAITLIST_ENDPOINT when one is set. The route answers 503 while the
 // waitlist is closed, and the form says so instead of pretending to subscribe.
-const ENDPOINT = process.env.NEXT_PUBLIC_WAITLIST_ENDPOINT;
+const ENDPOINT = process.env.NEXT_PUBLIC_WAITLIST_ENDPOINT ?? "/api/waitlist";
 
 type Status = "idle" | "invalid" | "sending" | "done" | "failed" | "closed";
 const MESSAGE: Partial<Record<Status, string>> = {
@@ -49,10 +50,6 @@ export const EmailForm = forwardRef<HTMLDivElement, Props>(
           gsap.fromTo(field.current, { x: -8 }, { x: 0, duration: 0.5, ease: "elastic.out(1,0.35)" });
         return;
       }
-      if (!ENDPOINT) {
-        setStatus("closed");
-        return;
-      }
       setStatus("sending");
       try {
         const res = await fetch(ENDPOINT, {
@@ -63,7 +60,7 @@ export const EmailForm = forwardRef<HTMLDivElement, Props>(
         if (res.ok && onDone) {
           setStatus("idle");
           onDone(email);
-        } else setStatus(res.ok ? "done" : "failed");
+        } else setStatus(res.ok ? "done" : res.status === 503 ? "closed" : "failed");
       } catch {
         setStatus("failed");
       }
