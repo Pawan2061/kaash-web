@@ -17,7 +17,6 @@ import { pageZoom } from "./zoom";
 //   - hover a node to light its thread and read its wallet and hold-cost type
 //   - drag a node to stretch its thread; let go and it flings home
 //   - click empty space for a shockwave
-//   - the phone tilts toward the cursor
 // One rAF loop writes positions straight to the DOM; React re-renders only on
 // hover. Reduced motion gets a still scene.
 
@@ -58,7 +57,6 @@ const qb = (a: number, c: number, b: number, t: number) => (1 - t) * (1 - t) * a
 export function Hero({ twin }: { twin?: TwinRow }) {
   const stage = useRef<HTMLDivElement>(null);
   const phone = useRef<HTMLDivElement>(null);
-  const tiltEl = useRef<HTMLDivElement>(null);
   const glow = useRef<HTMLSpanElement>(null);
   const nodeEls = useRef<(HTMLButtonElement | null)[]>([]);
   const threadEls = useRef<(SVGPathElement | null)[]>([]);
@@ -99,7 +97,6 @@ export function Hero({ twin }: { twin?: TwinRow }) {
     let drag: { i: number; dx: number; dy: number; lx: number; ly: number; vx: number; vy: number } | null = null;
     let frame = 0;
     let last = performance.now();
-    let tilt = { rx: 0, ry: 0 };
 
     const ro = new ResizeObserver(() => {
       W = el.clientWidth;
@@ -145,15 +142,6 @@ export function Hero({ twin }: { twin?: TwinRow }) {
           hoverRef.current = near;
           setHover(near);
         }
-      }
-
-      // Phone tilt toward the cursor.
-      if (tiltEl.current && !reduce) {
-        const target = pointer.inside
-          ? { ry: ((pointer.x - (pl + pr) / 2) / W) * 18, rx: -((pointer.y - (pt + ph / 2)) / H) * 12 }
-          : { rx: 0, ry: 0 };
-        tilt = { rx: tilt.rx + (target.rx - tilt.rx) * 0.08 * dt, ry: tilt.ry + (target.ry - tilt.ry) * 0.08 * dt };
-        tiltEl.current.style.transform = `perspective(1100px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`;
       }
 
       nodes.forEach((n, i) => {
@@ -378,7 +366,7 @@ export function Hero({ twin }: { twin?: TwinRow }) {
 
         {/* ---------------- phone + venue field ---------------- */}
         <div data-intro>
-          <div ref={stage} className="relative mx-auto h-[34rem] w-full max-w-[34rem] sm:h-[37rem]">
+          <div ref={stage} className="relative mx-auto h-[34rem] w-full max-w-[34rem] sm:h-[37rem] lg:h-[42rem]">
             <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
               {VENUES.map((v, i) => (
                 <g key={v.id}>
@@ -410,13 +398,16 @@ export function Hero({ twin }: { twin?: TwinRow }) {
 
             <span ref={ripple} aria-hidden className="pointer-events-none absolute size-0 rounded-full border border-white/40" />
 
-            {/* the phone: laid out at one size, and scaled as a whole on small screens
-                so the ticket inside keeps its proportions */}
-            <div
-              ref={phone}
-              className="absolute left-1/2 top-1/2 w-[272px] -translate-x-1/2 -translate-y-1/2 max-sm:[zoom:0.8]"
-            >
-              <div ref={tiltEl} className="relative aspect-[954/2005] [transform-style:preserve-3d]">
+            {/* The phone holds small text, so nothing here may transform it: a
+                transform, even a resting one, makes the browser draw it as a scaled
+                picture. It is centred by layout and sized with zoom, which re-lays
+                the text out sharp. Laid out at one size; zoom scales it down on small
+                screens and wins back part of the page's 80% zoom on wide ones. */}
+            <div className="pointer-events-none absolute inset-0 grid place-items-center">
+              <div
+                ref={phone}
+                className="pointer-events-auto relative aspect-[954/2005] w-[272px] max-sm:[zoom:0.8] lg:[zoom:1.14]"
+              >
                 <span
                   ref={glow}
                   aria-hidden

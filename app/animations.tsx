@@ -67,7 +67,9 @@ export function Animations() {
             intro.from(self.lines, { yPercent: 110, duration: 1.3, stagger: 0.11 }, 0.15),
         });
       }
-      intro.to(rest, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.07 }, 0.45);
+      // Drop the finished transform: left in place it blurs small text inside and
+      // makes fixed children size to the element instead of the screen.
+      intro.to(rest, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.07, clearProps: "transform" }, 0.45);
       if (title) intro.call(() => title.classList.add("is-in"), [], 1.1);
 
       // ---- Section headlines ------------------------------------------------
