@@ -390,6 +390,68 @@ nav .btn {
     filter: blur(4px);
   }
 }
+/* Hold-to-open demo in the lead product card. The fill tracks the hold linearly
+   and snaps back fast on an early release. */
+.hold-button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-fg);
+  color: var(--color-accent-ink);
+  padding: 0.8rem 1.4rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: transform 160ms ease-out;
+}
+.hold-button:active {
+  transform: scale(0.97);
+}
+.hold-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 200ms ease-out;
+}
+[data-phase="holding"] .hold-fill {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path var(--hold) linear;
+}
+[data-phase="open"] .hold-fill {
+  clip-path: inset(0 0 0 0);
+  transition: none;
+}
+.hold-leg {
+  transition: border-color 200ms ease-out;
+}
+[data-phase="open"] .hold-leg {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+.hold-status {
+  display: grid;
+  justify-items: end;
+}
+.hold-status > * {
+  grid-area: 1 / 1;
+  transition: opacity 200ms ease-out;
+}
+.hold-open,
+[data-phase="open"] .hold-ready {
+  opacity: 0;
+}
+[data-phase="open"] .hold-open {
+  opacity: 1;
+}
+
 /* Phone menu. The sheet fades in, its rows follow in a short stagger, and it
    leaves faster than it arrives. */
 .nav-burger span span {

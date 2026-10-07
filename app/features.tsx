@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { FEATURES } from "./content";
-import { SectionHeader, sectionClass } from "./ui";
+import { SectionHeader, VenueChip, sectionClass } from "./ui";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -24,32 +24,83 @@ const SPAN: Record<Feature["id"], string> = {
 const node = { fill: "var(--color-bg)", stroke: "var(--color-muted2)", strokeWidth: 1.5 };
 const rowClass = "flex items-center justify-between rounded-lg border border-line bg-bg/60 px-3 py-2 text-xs";
 
-// Each card carries a small illustration that plays when it scrolls in and again
-// on hover/focus. They hold shapes and the product's own words only, never a rate
-// or a price: a number beside a venue has to be a real one.
-function FeatureArt({ id }: { id: Feature["id"] }) {
-  if (id === "button") {
-    return (
-      <svg viewBox="0 0 400 120" className="h-full w-full" fill="none" aria-hidden>
-        <path data-link d="M150 60 C 220 60, 230 26, 300 26" stroke="var(--color-line-strong)" strokeWidth="1.5" />
-        <path data-link d="M150 60 C 220 60, 230 94, 300 94" stroke="var(--color-line-strong)" strokeWidth="1.5" />
-        <rect x="22" y="40" width="128" height="40" rx="20" fill="var(--color-fg)" />
-        <text x="86" y="64.5" textAnchor="middle" fontSize="12" fontWeight="500" fill="var(--color-bg)">
-          Open both legs
-        </text>
-        <circle cx="320" cy="26" r="20" {...node} />
-        <text x="320" y="30" textAnchor="middle" fontSize="11" fill="var(--color-muted)" fontFamily="var(--font-mono)">
-          L
-        </text>
-        <circle cx="320" cy="94" r="20" {...node} />
-        <text x="320" y="98" textAnchor="middle" fontSize="11" fill="var(--color-muted)" fontFamily="var(--font-mono)">
-          S
-        </text>
-        <circle data-leg="26" r="3.5" fill="var(--color-fg)" cx="150" cy="60" />
-        <circle data-leg="94" r="3.5" fill="var(--color-fg)" cx="150" cy="60" />
-      </svg>
-    );
+const HOLD_MS = 800;
+const HOLD_LEGS = [
+  { mono: "HL", side: "Long", venue: "Hyperliquid" },
+  { mono: "PAC", side: "Short", venue: "Pacifica" },
+];
+
+// The lead card's art is the feature itself: hold the button, as in the app, and
+// both legs open on the same frame. It resets so it can be tried again.
+function HoldDemo() {
+  const [phase, setPhase] = useState<"idle" | "holding" | "open">("idle");
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  function start() {
+    if (phase !== "idle") return;
+    setPhase("holding");
+    timer.current = window.setTimeout(() => {
+      setPhase("open");
+      timer.current = window.setTimeout(() => setPhase("idle"), 2600);
+    }, HOLD_MS);
   }
+  function release() {
+    if (phase !== "holding") return;
+    window.clearTimeout(timer.current);
+    setPhase("idle");
+  }
+
+  return (
+    <div
+      className="flex h-full flex-col gap-5 sm:flex-row sm:items-center sm:gap-8"
+      data-phase={phase}
+      style={{ "--hold": `${HOLD_MS}ms` } as React.CSSProperties}
+    >
+      <div className="flex shrink-0 flex-col items-start gap-2.5">
+        <button
+          type="button"
+          className="hold-button"
+          onPointerDown={start}
+          onPointerUp={release}
+          onPointerLeave={release}
+          onPointerCancel={release}
+          onContextMenu={(e) => e.preventDefault()}
+          onKeyDown={(e) => (e.key === " " || e.key === "Enter") && !e.repeat && start()}
+          onKeyUp={release}
+        >
+          <span aria-hidden className="hold-fill" />
+          <span className="relative">{phase === "open" ? "Both legs open" : "Hold to open both legs"}</span>
+        </button>
+        <p className="pl-1 font-mono text-[11px] text-muted2" aria-live="polite">
+          {phase === "open" ? "Sent together" : "Press and hold"}
+        </p>
+      </div>
+      <ul className="flex min-w-0 flex-1 flex-col gap-2">
+        {HOLD_LEGS.map((leg) => (
+          <li key={leg.mono} className="hold-leg flex items-center gap-3 rounded-xl border border-line bg-bg/60 px-3 py-2.5 text-[13px]">
+            <VenueChip mono={leg.mono} />
+            <span className="min-w-0 flex-1 truncate">
+              {leg.side} <span className="text-muted2">· {leg.venue}</span>
+            </span>
+            <span className="hold-status font-mono text-[11px]">
+              <span className="hold-ready text-muted2">Ready</span>
+              <span className="hold-open flex items-center gap-1.5 text-up">
+                <span className="size-1.5 rounded-full bg-up" /> Open
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Each of the other cards carries a small illustration that plays when it scrolls
+// in and again on hover/focus. They hold shapes and the product's own words only,
+// never a rate or a price: a number beside a venue has to be a real one.
+function FeatureArt({ id }: { id: Feature["id"] }) {
+  if (id === "button") return <HoldDemo />;
   if (id === "twins") {
     return (
       <svg viewBox="0 0 220 100" className="h-full w-full" fill="none" aria-hidden>
@@ -205,14 +256,6 @@ function FeatureCard({ feature }: { feature: Feature }) {
       );
     switch (feature.id) {
       case "button":
-        q("[data-leg]").forEach((dot) =>
-          gsap.fromTo(
-            dot,
-            { attr: { cx: 150, cy: 60 } },
-            { attr: { cx: 300, cy: Number((dot as HTMLElement).dataset.leg) }, duration: 0.9, ease: "power2.inOut" },
-          ),
-        );
-        link();
         break;
       case "twins":
         gsap.fromTo(q("[data-travel]"), { attr: { cx: 30 } }, { attr: { cx: 90 }, duration: 0.9, ease: "power2.inOut" });
@@ -264,7 +307,7 @@ function FeatureCard({ feature }: { feature: Feature }) {
       className={`feature-card ring-hairline group relative flex min-h-[18rem] flex-col justify-between gap-8 overflow-hidden rounded-3xl bg-panel p-7 outline-none md:min-h-[22rem] ${SPAN[feature.id]}`}
     >
       <Reveal id={feature.id} />
-      <div className={`relative z-10 ${wide ? "h-36" : "h-28"}`}>
+      <div className={`relative z-10 ${wide ? "sm:h-36" : "h-28"}`}>
         <FeatureArt id={feature.id} />
       </div>
       <div className="relative z-10">
