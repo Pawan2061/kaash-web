@@ -5,28 +5,56 @@ import gsap from "gsap";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// The waitlist email capture, shared by the hero and the closing CTA.
-// ponytail: not wired to a backend yet — it validates and shows the success state.
+// The waitlist email capture, shared by the hero and the closing CTA. Posts
+// `{email}` as JSON to NEXT_PUBLIC_WAITLIST_ENDPOINT. With no endpoint set the
+// waitlist is closed, and the form says so instead of pretending to subscribe.
+const ENDPOINT = process.env.NEXT_PUBLIC_WAITLIST_ENDPOINT;
+
+type Status = "idle" | "invalid" | "sending" | "done" | "failed" | "closed";
+const MESSAGE: Partial<Record<Status, string>> = {
+  invalid: "Enter a valid email address.",
+  sending: "Sending…",
+  failed: "That did not go through. Try again.",
+  closed: "The waitlist is not open yet.",
+};
+
 type Props = { id: string; className?: string; size?: "md" | "lg"; cta?: string; autoFocus?: boolean; hint?: string };
 
 export const EmailForm = forwardRef<HTMLDivElement, Props>(
   function EmailForm(
-    { id, className = "", size = "md", cta = "Get early access", autoFocus = false, hint = "Invites go out in small batches. No spam." },
+    { id, className = "", size = "md", cta = "Notify me", autoFocus = false, hint = "One email when the app ships." },
     ref,
   ) {
     const field = useRef<HTMLDivElement>(null);
     const [email, setEmail] = useState("");
-    const [status, setStatus] = useState<"idle" | "error" | "done">("idle");
+    const [status, setStatus] = useState<Status>("idle");
+    const problem = status === "invalid" || status === "failed" || status === "closed";
     const lg = size === "lg";
 
-    function onSubmit(e: React.FormEvent) {
+    async function onSubmit(e: React.FormEvent) {
       e.preventDefault();
+      if (status === "sending") return;
       if (!EMAIL.test(email)) {
-        setStatus("error");
-        gsap.fromTo(field.current, { x: -8 }, { x: 0, duration: 0.5, ease: "elastic.out(1,0.35)" });
+        setStatus("invalid");
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+          gsap.fromTo(field.current, { x: -8 }, { x: 0, duration: 0.5, ease: "elastic.out(1,0.35)" });
         return;
       }
-      setStatus("done");
+      if (!ENDPOINT) {
+        setStatus("closed");
+        return;
+      }
+      setStatus("sending");
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        setStatus(res.ok ? "done" : "failed");
+      } catch {
+        setStatus("failed");
+      }
     }
 
     if (status === "done") {
@@ -40,7 +68,7 @@ export const EmailForm = forwardRef<HTMLDivElement, Props>(
             ✓
           </span>
           <p className="text-sm">
-            You&apos;re on the list. <span className="text-muted">We&apos;ll email you when the next build ships.</span>
+            You&apos;re on the list. <span className="text-muted">One email when the app ships.</span>
           </p>
         </div>
       );
@@ -56,7 +84,7 @@ export const EmailForm = forwardRef<HTMLDivElement, Props>(
           }}
           className={`relative flex items-center gap-2 rounded-full border bg-[#0c0e11]/90 p-1.5 backdrop-blur-xl transition-colors ${
             lg ? "pl-6" : "pl-5"
-          } ${status === "error" ? "border-down" : "border-line-strong focus-within:border-white/35"}`}
+          } ${problem ? "border-down" : "border-line-strong focus-within:border-white/35"}`}
         >
           <label htmlFor={id} className="sr-only">
             Email address
@@ -69,19 +97,23 @@ export const EmailForm = forwardRef<HTMLDivElement, Props>(
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-              if (status === "error") setStatus("idle");
+              if (status !== "sending") setStatus("idle");
             }}
             placeholder="you@email.com"
-            aria-invalid={status === "error"}
+            aria-invalid={status === "invalid"}
             aria-describedby={`${id}-hint`}
             className={`min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-muted2 focus-visible:outline-none ${lg ? "text-base" : "text-sm"}`}
           />
-          <button type="submit" className={`btn btn-primary shrink-0 ${lg ? "px-6 py-3" : "px-5 py-2.5"}`}>
+          <button type="submit" disabled={status === "sending"} className={`btn btn-primary shrink-0 ${lg ? "px-6 py-3" : "px-5 py-2.5"}`}>
             <span className="relative">{cta}</span>
           </button>
         </div>
-        <p id={`${id}-hint`} className={`mt-2.5 text-xs ${lg ? "text-center" : "pl-5"} ${status === "error" ? "text-down" : "text-muted2"}`}>
-          {status === "error" ? "Enter a valid email address." : hint}
+        <p
+          id={`${id}-hint`}
+          aria-live="polite"
+          className={`mt-2.5 text-xs ${lg ? "text-center" : "pl-5"} ${problem ? "text-down" : "text-muted2"}`}
+        >
+          {MESSAGE[status] ?? hint}
         </p>
       </form>
     );
