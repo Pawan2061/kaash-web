@@ -4,7 +4,7 @@
 // canonical links. Set NEXT_PUBLIC_SITE_URL in the deploy env to the real domain.
 export const SITE = {
   name: "Kaash",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://kaash.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.kaash.live",
   title: "Kaash — Trade perps. Earn the funding. Stay guarded.",
   shortTitle: "Kaash",
   tagline: "Trade perps. Earn the funding. Stay guarded.",

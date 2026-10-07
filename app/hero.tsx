@@ -350,7 +350,7 @@ export function Hero({ prices }: { prices: Price[] }) {
             </span>
           </p>
 
-          <h1 data-intro data-hero-title className="display mt-7 text-[clamp(2.9rem,5.8vw,5.4rem)]">
+          <h1 data-intro data-hero-title className="display mt-7 text-[clamp(2.75rem,5.4vw,4.6rem)]">
             Every perp venue. One <span className="marker">guarded</span> app.
           </h1>
 
@@ -395,7 +395,7 @@ export function Hero({ prices }: { prices: Price[] }) {
 
         {/* ---------------- phone + venue field ---------------- */}
         <div data-intro>
-          <div ref={stage} className="relative mx-auto h-[34rem] w-full max-w-[36rem] sm:h-[40rem]">
+          <div ref={stage} className="relative mx-auto h-[34rem] w-full max-w-[34rem] sm:h-[37rem]">
             <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
               {VENUES.map((v, i) => (
                 <g key={v.slug}>
@@ -430,7 +430,7 @@ export function Hero({ prices }: { prices: Price[] }) {
             {/* the phone */}
             <div
               ref={phone}
-              className="absolute left-1/2 top-1/2 w-[200px] -translate-x-1/2 -translate-y-1/2 sm:w-[260px]"
+              className="absolute left-1/2 top-1/2 w-[200px] -translate-x-1/2 -translate-y-1/2 sm:w-[240px]"
             >
               <div ref={tiltEl} className="relative [transform-style:preserve-3d]">
                 <span
@@ -442,7 +442,7 @@ export function Hero({ prices }: { prices: Price[] }) {
                   src={marketScreen}
                   alt="The Kaash app: a live Bitcoin price, a Healthy market check and venue comparison"
                   priority
-                  sizes="260px"
+                  sizes="240px"
                   className="relative w-full rounded-[16.35%/7.8%] shadow-[0_60px_120px_-30px_rgb(0_0_0/0.95)]"
                 />
                 <div

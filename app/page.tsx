@@ -70,7 +70,7 @@ export default async function Home() {
       <Backdrop />
       <Animations />
       <Nav prices={prices} />
-      <div className="relative z-10 mx-auto max-w-[1220px] border-x border-line bg-bg">
+      <div className="relative z-10 mx-auto max-w-[1100px] border-x border-line bg-bg">
         <main id="main">
           <Hero prices={prices} />
           <VenueMarquee />
