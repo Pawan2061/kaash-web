@@ -46,16 +46,14 @@ export type Venue = {
   name: string;
   mono: string;
   wallet: "Ethereum" | "Solana";
-  data: "live";
-  orders: "live";
   hold: "funding" | "funding+borrow";
 };
 
 export const VENUES: Venue[] = [
-  { id: "hl", name: "Hyperliquid", mono: "HL", wallet: "Ethereum", data: "live", orders: "live", hold: "funding" },
-  { id: "pac", name: "Pacifica", mono: "PAC", wallet: "Solana", data: "live", orders: "live", hold: "funding" },
-  { id: "phx", name: "Phoenix", mono: "PX", wallet: "Solana", data: "live", orders: "live", hold: "funding" },
-  { id: "gm", name: "GMTrade", mono: "GM", wallet: "Solana", data: "live", orders: "live", hold: "funding+borrow" },
+  { id: "hl", name: "Hyperliquid", mono: "HL", wallet: "Ethereum", hold: "funding" },
+  { id: "pac", name: "Pacifica", mono: "PAC", wallet: "Solana", hold: "funding" },
+  { id: "phx", name: "Phoenix", mono: "PX", wallet: "Solana", hold: "funding" },
+  { id: "gm", name: "GMTrade", mono: "GM", wallet: "Solana", hold: "funding+borrow" },
 ];
 
 export const VENUE: Record<VenueId, Venue> = Object.fromEntries(VENUES.map((v) => [v.id, v])) as Record<VenueId, Venue>;

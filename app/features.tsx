@@ -33,7 +33,10 @@ function FeatureArt({ id }: { id: Feature["id"] }) {
       <svg viewBox="0 0 400 120" className="h-full w-full" fill="none" aria-hidden>
         <path data-link d="M150 60 C 220 60, 230 26, 300 26" stroke="var(--color-line-strong)" strokeWidth="1.5" />
         <path data-link d="M150 60 C 220 60, 230 94, 300 94" stroke="var(--color-line-strong)" strokeWidth="1.5" />
-        <rect x="50" y="40" width="100" height="40" rx="20" fill="var(--color-fg)" />
+        <rect x="22" y="40" width="128" height="40" rx="20" fill="var(--color-fg)" />
+        <text x="86" y="64.5" textAnchor="middle" fontSize="12" fontWeight="500" fill="var(--color-bg)">
+          Open both legs
+        </text>
         <circle cx="320" cy="26" r="20" {...node} />
         <text x="320" y="30" textAnchor="middle" fontSize="11" fill="var(--color-muted)" fontFamily="var(--font-mono)">
           L

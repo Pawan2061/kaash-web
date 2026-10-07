@@ -1,5 +1,3 @@
-import Image from "next/image";
-import checkScreen from "@/public/screens/check.png";
 import { Animations } from "./animations";
 import { Backdrop } from "./backdrop";
 import { FAQ, HOLD_LABEL, ORDER_CHECKS, SITE, STATS, VENUES } from "./content";
@@ -154,39 +152,16 @@ function OrderPath() {
         lede="Kaash servers never hold a private key and never sign. Each order is signed on your phone, checked, then forwarded."
       />
 
-      <div className="mt-16 grid gap-5 md:grid-cols-[1.25fr_1fr]">
-        <div className="ring-hairline flex flex-col rounded-3xl bg-panel p-7 sm:p-8" data-reveal>
-          <p className="label">Checked on every order</p>
-          <ul className="mt-5 grid flex-1 auto-rows-fr">
-            {ORDER_CHECKS.map((check) => (
-              <li key={check} className="flex items-center gap-4 border-t border-line py-4 text-[15px] leading-snug">
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden className="shrink-0">
-                  <path d="M3.5 8.5l3 3 6-7" stroke="var(--color-accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                {check}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div
-          data-spotlight
-          data-reveal
-          className="spotlight ring-hairline group relative h-[34rem] overflow-hidden rounded-3xl bg-panel md:h-auto"
-        >
-          <div
-            aria-hidden
-            className="absolute inset-x-0 bottom-0 h-2/3 bg-[radial-gradient(60%_70%_at_50%_100%,rgb(255_255_255/0.05),transparent_70%)]"
-          />
-          <div data-parallax="-6" className="relative z-10 pt-10">
-            <Image
-              src={checkScreen}
-              alt="Kaash order ticket: a $150 long on Hyperliquid with average price, worst price and the fee line Fees incl. Kaash 0.05%"
-              sizes="(min-width: 768px) 300px, 76vw"
-              className="mx-auto w-[min(300px,76%)] rounded-[16.35%/7.8%] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9)] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:-translate-y-2"
-            />
-          </div>
-        </div>
+      <div className="ring-hairline mt-16 rounded-3xl bg-panel p-7 sm:p-8" data-reveal>
+        <p className="label">Checked on every order</p>
+        <ul className="mt-5 grid gap-x-12 md:grid-cols-2">
+          {ORDER_CHECKS.map((check) => (
+            <li key={check} className="flex items-center gap-4 border-t border-line py-4 text-[15px] leading-snug">
+              <Tick />
+              {check}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <dl className="mt-5 grid grid-cols-2 overflow-hidden rounded-3xl border border-line md:grid-cols-4" data-reveal>
@@ -201,6 +176,14 @@ function OrderPath() {
         ))}
       </dl>
     </section>
+  );
+}
+
+function Tick() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" role="img" aria-label="Yes" className="shrink-0">
+      <path d="M3.5 8.5l3 3 6-7" stroke="var(--color-accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
@@ -223,7 +206,7 @@ function VenueMatrix() {
         <table className="w-full border-collapse text-left text-[15px] max-md:block">
           <thead className="max-md:sr-only">
             <tr className="border-b border-line text-[13px] text-muted">
-              {["Venue", "Wallet", "Hold cost"].map((h) => (
+              {["Venue", "Market data", "Orders", "Wallet", "Hold cost"].map((h) => (
                 <th key={h} scope="col" className="px-5 py-3.5 font-normal">
                   {h}
                 </th>
@@ -239,6 +222,12 @@ function VenueMatrix() {
                     {v.name}
                   </span>
                 </th>
+                {["Market data", "Orders"].map((h) => (
+                  <td key={h} className={cell}>
+                    <span className={mobileLabel}>{h}</span>
+                    <Tick />
+                  </td>
+                ))}
                 <td className={cell}>
                   <span className={mobileLabel}>Wallet</span>
                   <span className="text-muted">{v.wallet}</span>
