@@ -1,27 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import checkScreen from "@/public/screens/check.png";
 import { HOLD_LABEL, VENUES, type Venue } from "./content";
 import { EmailForm } from "./email-form";
-import type { Price } from "./prices";
+import { TicketPhone } from "./ticket-phone";
 import { Arrow } from "./ui";
 import { pageZoom } from "./zoom";
 
 // The hero: the Kaash app, with its four venues plugged into it.
 //
-// The phone (the real order ticket) sits at the centre of a small field of venue
-// nodes. Each node is tethered to a port on the phone's edge; packets run down the
-// threads, and when Hyperliquid's lands a notification with its BTC mark slides
-// down the screen. It's physical:
+// The phone (the ticket, drawn in code) sits at the centre of a small field of
+// venue nodes. Each node is tethered to a port on the phone's edge; packets run
+// down the threads and the edge glows when one lands. It's physical:
 //   - nodes drift around a home on a spring and lean toward the cursor
 //   - hover a node to light its thread and read its wallet and hold-cost type
 //   - drag a node to stretch its thread; let go and it flings home
 //   - click empty space for a shockwave
 //   - the phone tilts toward the cursor
 // One rAF loop writes positions straight to the DOM; React re-renders only on
-// hover and for the notification. Reduced motion gets a still scene.
+// hover. Reduced motion gets a still scene.
 
 type Node = {
   venue: Venue;
@@ -55,10 +52,9 @@ function hash(s: string) {
   return (h >>> 0) / 4294967296;
 }
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const qb = (a: number, c: number, b: number, t: number) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * c + t * t * b;
 
-export function Hero({ prices }: { prices: Price[] }) {
+export function Hero() {
   const stage = useRef<HTMLDivElement>(null);
   const phone = useRef<HTMLDivElement>(null);
   const tiltEl = useRef<HTMLDivElement>(null);
@@ -70,10 +66,8 @@ export function Hero({ prices }: { prices: Price[] }) {
 
   const [hover, setHover] = useState<number | null>(null);
   const hoverRef = useRef<number | null>(null);
-  const [toast, setToast] = useState(0);
   const [notify, setNotify] = useState(false);
 
-  const btc = prices.find((p) => p.symbol === "BTC")?.price;
 
   useEffect(() => {
     hoverRef.current = hover;
@@ -104,8 +98,6 @@ export function Hero({ prices }: { prices: Price[] }) {
     let drag: { i: number; dx: number; dy: number; lx: number; ly: number; vx: number; vy: number } | null = null;
     let frame = 0;
     let last = performance.now();
-    let lastToast = 0;
-    let toastId = 0;
     let tilt = { rx: 0, ry: 0 };
 
     const ro = new ResizeObserver(() => {
@@ -115,16 +107,12 @@ export function Hero({ prices }: { prices: Price[] }) {
     });
     ro.observe(el);
 
-    const land = (n: Node, now: number) => {
+    const land = () => {
       const g = glow.current;
       if (g) {
         g.classList.remove("hero-bar-glow");
         void g.offsetWidth;
         g.classList.add("hero-bar-glow");
-      }
-      if (n.venue.id === "hl" && now - lastToast > 2600) {
-        lastToast = now;
-        setToast(++toastId);
       }
     };
 
@@ -227,7 +215,7 @@ export function Hero({ prices }: { prices: Price[] }) {
           let np = pp + 0.005 * dt * (lit ? 3 : 1);
           if (np >= 1) {
             np -= 1;
-            land(n, now);
+            land();
           }
           n.packets[k] = np;
           dot.setAttribute("cx", String(qb(n.x, cx, ax, np)));
@@ -426,41 +414,17 @@ export function Hero({ prices }: { prices: Price[] }) {
               ref={phone}
               className="absolute left-1/2 top-1/2 w-[200px] -translate-x-1/2 -translate-y-1/2 sm:w-[240px]"
             >
-              <div ref={tiltEl} className="relative [transform-style:preserve-3d]">
+              <div ref={tiltEl} className="relative aspect-[954/2005] [transform-style:preserve-3d]">
                 <span
                   ref={glow}
                   aria-hidden
                   className="pointer-events-none absolute inset-0 rounded-[16.35%/7.8%] opacity-0 [--glow:var(--color-accent)]"
                 />
-                <Image
-                  src={checkScreen}
-                  alt="The Kaash order ticket: a $150 long on Hyperliquid with average price, worst price and fees"
-                  loading="eager"
-                  sizes="240px"
-                  className="relative w-full rounded-[16.35%/7.8%] shadow-[0_60px_120px_-30px_rgb(0_0_0/0.95)]"
-                />
+                <TicketPhone />
                 <div
                   aria-hidden
                   className="pointer-events-none absolute inset-0 rounded-[16.35%/7.8%] bg-[linear-gradient(115deg,transparent_35%,rgb(255_255_255/0.06)_48%,transparent_60%)]"
                 />
-
-                {toast > 0 && btc !== undefined && (
-                  <div
-                    key={toast}
-                    aria-hidden
-                    className="absolute inset-x-[6%] top-[7.5%] animate-[toast_2.4s_var(--ease-out-expo)_forwards] rounded-[14px] border border-white/10 bg-[#1a1d22]/90 p-2.5 shadow-[0_10px_30px_-10px_rgb(0_0_0/0.9)] backdrop-blur-xl"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="grid size-6 shrink-0 place-items-center rounded-md bg-[#0d0f12] font-mono text-[8px] text-fg shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]">
-                        HL
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[10px] text-muted">Hyperliquid mainnet</span>
-                        <span className="mt-0.5 block text-[11px] tabular-nums text-fg">BTC mark {usd.format(btc)}</span>
-                      </span>
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
 

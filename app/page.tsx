@@ -66,7 +66,7 @@ export default async function Home() {
       <Nav prices={prices} />
       <div className="relative z-10 mx-auto max-w-[1100px] border-x border-line bg-bg">
         <main id="main">
-          <Hero prices={prices} />
+          <Hero />
           <VenueBand />
           <Twins board={board} />
           <Features />
