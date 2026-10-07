@@ -1,20 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Backdrop } from "./backdrop";
 import { VENUE } from "./content";
 import { EmailForm } from "./email-form";
-import { TicketPhone, legsOf, type HoldPhase, type Leg } from "./ticket-phone";
+import { TicketPhone, quotesOf, type HoldPhase, type VenueQuote } from "./ticket-phone";
 import { formatRate } from "./rates";
 import type { TwinRow } from "./twins";
 import { Arrow, VenueLogo } from "./ui";
 
-// The hold the hero plays, in ms: rest, fill the button, show both legs open.
+// The hold the hero plays, in ms: rest, fill the button, show the long open.
 const REST_MS = 1800;
 const HOLD_MS = 1400;
 const OPEN_MS = 2600;
 
 // Plays the product on a loop while the hero is on screen: the hold button fills,
-// then both legs open together. Still for reduced motion.
+// then the long opens on the picked venue. Still for reduced motion.
 function useHoldLoop(watch: React.RefObject<HTMLElement | null>) {
   const [phase, setPhase] = useState<HoldPhase>("idle");
   useEffect(() => {
@@ -53,10 +54,10 @@ function useHoldLoop(watch: React.RefObject<HTMLElement | null>) {
   return phase;
 }
 
-// The two leg rows, lifted out of the phone at a readable size. Each card sits
-// level with its own row and overlaps the phone's edge, so it reads as that row
-// magnified, not as something floating near it.
-function LegCallouts({ legs, box }: { legs: Leg[]; box: React.RefObject<HTMLDivElement | null> }) {
+// The venue rows, lifted out of the phone at a readable size, on alternate sides.
+// Each card sits level with its own row and overlaps the phone's edge, so it reads
+// as that row magnified, not as something floating near it.
+function VenueCallouts({ quotes, box }: { quotes: VenueQuote[]; box: React.RefObject<HTMLDivElement | null> }) {
   const cards = useRef<(HTMLDivElement | null)[]>([]);
 
   // Positions are measured, then written as plain `top` values: no transform, so
@@ -67,7 +68,7 @@ function LegCallouts({ legs, box }: { legs: Leg[]; box: React.RefObject<HTMLDivE
     const place = () => {
       const el = box.current;
       if (!el) return;
-      const rows = el.querySelectorAll<HTMLElement>("[data-leg-row]");
+      const rows = el.querySelectorAll<HTMLElement>("[data-venue-row]");
       const b = el.getBoundingClientRect();
       const scale = b.height / el.offsetHeight;
       rows.forEach((row, i) => {
@@ -85,29 +86,32 @@ function LegCallouts({ legs, box }: { legs: Leg[]; box: React.RefObject<HTMLDivE
 
   return (
     <>
-      {legs.map((leg, i) => (
+      {quotes.map((q, i) => (
         <div
-          key={leg.venue}
+          key={q.venue}
+          data-picked={q.picked || undefined}
           ref={(el) => {
             cards.current[i] = el;
           }}
           aria-hidden
-          className={`leg-card ${i === 0 ? "leg-card-left" : "leg-card-right"}`}
+          className={`venue-card ${i % 2 === 0 ? "venue-card-left" : "venue-card-right"}`}
           style={{ "--i": i, visibility: "hidden" } as React.CSSProperties}
         >
-          <VenueLogo id={leg.venue} className="size-7" />
+          <VenueLogo id={q.venue} className="size-7" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[12px] font-semibold leading-tight">
-              {leg.side} <span className="font-normal text-muted">· {VENUE[leg.venue].name}</span>
+              {VENUE[q.venue].name}
+              {q.lowest && <span className="font-normal text-accent"> · lowest</span>}
             </span>
-            {leg.rate !== undefined && (
-              <span className="mt-0.5 block font-mono text-[11px] tabular-nums text-muted">
-                {formatRate(leg.rate)}
+            {q.rate !== undefined && (
+              <span className="mt-0.5 block whitespace-nowrap font-mono text-[11px] tabular-nums text-muted">
+                <span className="font-sans text-muted2">Hold </span>
+                {formatRate(q.rate)}
                 <span className="text-muted2">/h</span>
               </span>
             )}
           </span>
-          <span className="leg-dot" />
+          <span className="venue-dot" />
         </div>
       ))}
     </>
@@ -119,7 +123,7 @@ export function Hero({ twin }: { twin?: TwinRow }) {
   const [notify, setNotify] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const phase = useHoldLoop(box);
-  const legs = legsOf(twin);
+  const quotes = quotesOf(twin);
 
   return (
     <section id="top" className="relative overflow-hidden border-b border-line">
@@ -134,14 +138,13 @@ export function Hero({ twin }: { twin?: TwinRow }) {
         <div className="relative z-10 max-lg:text-center">
           <p
             data-intro
-            className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 whitespace-nowrap rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[13px] text-muted backdrop-blur sm:rounded-full"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted max-lg:justify-center"
           >
-            <PhoneGlyph />
-            iPhone &amp; Android
-            <span className="h-3 w-px bg-white/15" />
             <span className="flex items-center gap-2 text-fg">
               <span className="live-dot" aria-hidden /> Launching soon
             </span>
+            <span className="h-3 w-px bg-white/15" />
+            iPhone &amp; Android
             <span className="h-3 w-px bg-white/15" />
             On testnet today
           </p>
@@ -198,7 +201,8 @@ export function Hero({ twin }: { twin?: TwinRow }) {
             picture. It is laid out at one size and scaled with zoom, which re-lays
             the text out sharp: down on small screens, and back to true size on
             wide ones, where the page itself renders at 80%. */}
-        <div data-intro className="flex justify-center max-lg:pt-6">
+        <div data-intro className="relative flex justify-center max-lg:pt-6">
+          <Backdrop compact />
           <div
             ref={box}
             data-phase={phase}
@@ -206,19 +210,10 @@ export function Hero({ twin }: { twin?: TwinRow }) {
             className="relative aspect-[954/2005] w-[272px] max-sm:[zoom:0.8] lg:[zoom:1.25]"
           >
             <TicketPhone twin={twin} phase={phase} />
-            <LegCallouts legs={legs} box={box} />
+            <VenueCallouts quotes={quotes} box={box} />
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-function PhoneGlyph() {
-  return (
-    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden>
-      <rect x="4" y="1.5" width="8" height="13" rx="2" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M7 12.2h2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-    </svg>
   );
 }

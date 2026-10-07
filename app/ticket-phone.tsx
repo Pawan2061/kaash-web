@@ -6,37 +6,42 @@ import { VenueLogo } from "./ui";
 const AMOUNTS = ["$25", "$150", "$500", "$5k", "$50k"];
 const SELECTED = "$150";
 
-export type Leg = { venue: VenueId; side: "Long" | "Short"; rate?: number };
+// One venue the market trades on. `rate` is what a long pays to hold there per
+// hour, `picked` is the venue the ticket sends to, and `lowest` says the pick was
+// made on the rate.
+export type VenueQuote = { venue: VenueId; rate?: number; picked: boolean; lowest: boolean };
 
-// The hold the hero plays on a loop: waiting, the button filling, both legs open.
+// The hold the hero plays on a loop: waiting, the button filling, the long open.
 export type HoldPhase = "idle" | "holding" | "open";
 
-// With live rates the ticket follows the board's widest twin: long the cheaper
-// venue, short the dearer one. Without them it shows the two legs and no rate.
-export function legsOf(twin?: TwinRow): Leg[] {
-  if (!twin) return [{ venue: "hl", side: "Long" }, { venue: "pac", side: "Short" }];
-  const rate = (id: VenueId) => twin.legs.find((l) => l.venue === id)?.fundingHourly;
-  return [
-    { venue: twin.long, side: "Long", rate: rate(twin.long) },
-    { venue: twin.short, side: "Short", rate: rate(twin.short) },
-  ];
+// With live rates the ticket shows the board's widest twin, where the choice of
+// venue matters most. It lists every venue that has a rate, lowest first, and picks
+// the lowest. Without live rates it lists the venues with no rate.
+export function quotesOf(twin?: TwinRow): VenueQuote[] {
+  if (!twin) return (["hl", "pac", "phx"] as const).map((venue, i) => ({ venue, picked: i === 0, lowest: false }));
+  const rated: { venue: VenueId; rate: number }[] = twin.legs.map((l) => ({ venue: l.venue, rate: l.fundingHourly }));
+  if (twin.phx !== undefined) rated.push({ venue: "phx", rate: twin.phx });
+  rated.sort((a, b) => a.rate - b.rate);
+  return rated.map((q, i) => ({ ...q, picked: i === 0, lowest: i === 0 && q.rate < rated[1].rate }));
 }
 
 // The hero's phone, drawn in code so it follows the copy instead of going stale
-// like a screenshot. It lays the app's order ticket out for two legs: a sheet over
-// the market screen, amount, quick sizes, fill meter, check, legs, hold button.
+// like a screenshot. It shows the app's order ticket for one market: a sheet over
+// the market screen, amount, quick sizes, check, the venues with what each charges
+// to hold, and the hold button.
 // The amount is an input, the rates are the board's live ones, and the fee is the
 // builder fee the server is configured with.
 export function TicketPhone({ twin, phase = "idle" }: { twin?: TwinRow; phase?: HoldPhase }) {
   const asset = twin?.asset ?? "GOLD";
-  const legs = legsOf(twin);
+  const quotes = quotesOf(twin);
+  const picked = VENUE[quotes[0].venue].name;
   return (
     <div
       className="phone-frame"
       role="img"
-      aria-label={`The Kaash ticket: a delta-neutral ${asset} position, ${legs
-        .map((l) => `${l.side.toLowerCase()} on ${VENUE[l.venue].name}`)
-        .join(" and ")}, opened with one hold button`}
+      aria-label={`The Kaash ticket: a long ${asset} position, with ${quotes
+        .map((q) => VENUE[q.venue].name)
+        .join(", ")} listed by what each charges to hold it, opened on ${picked} with one hold button`}
     >
       <div className="phone-screen" aria-hidden>
         <div className="flex items-center justify-between px-5 pt-3 text-[10px] font-semibold text-fg">
@@ -62,18 +67,13 @@ export function TicketPhone({ twin, phase = "idle" }: { twin?: TwinRow; phase?: 
             <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent/15 text-[10px] font-bold text-accent">
               {asset[0]}
             </span>
-            <span className="text-[12.5px] font-bold tracking-tight">Delta-neutral {asset}</span>
-            <span className="ml-auto flex -space-x-1">
-              {legs.map((l) => (
-                <VenueLogo key={l.venue} id={l.venue} className="size-[18px]" />
-              ))}
-            </span>
-            <span className="text-[11px] text-muted">✕</span>
+            <span className="text-[12.5px] font-bold tracking-tight">Long {asset}</span>
+            <span className="ml-auto text-[11px] text-muted">✕</span>
           </div>
 
           <div className="py-1 text-center">
             <p className="text-[32px] font-bold leading-none tracking-tight tabular-nums">$150</p>
-            <p className="mt-1.5 text-[9px] text-muted">on each leg</p>
+            <p className="mt-1.5 text-[9px] text-muted">on {picked}</p>
           </div>
 
           <ul className="flex justify-center gap-1">
@@ -87,49 +87,40 @@ export function TicketPhone({ twin, phase = "idle" }: { twin?: TwinRow; phase?: 
             ))}
           </ul>
 
-          <div className="flex items-center gap-2">
-            <span className="flex gap-[2px]">
-              {Array.from({ length: 10 }, (_, i) => (
-                <span key={i} className={`h-2.5 w-[3px] rounded-full ${i === 0 ? "bg-accent" : "bg-raised"}`} />
-              ))}
-            </span>
-            <span className="text-[8.5px] text-muted">Fills in full on both venues</span>
-          </div>
+          {/* The app shows a full checklist here. One line leaves room for the venue list. */}
+          <p className="flex items-center gap-1.5 rounded-xl border border-line bg-bg px-2.5 py-2 text-[10px] font-semibold">
+            <span className="text-up">✓</span> Clear to trade
+            <span className="ml-auto text-[8.5px] font-normal text-muted">Fills in full · market live</span>
+          </p>
 
-          <div className="rounded-xl border border-line bg-bg px-2.5 py-2">
-            <p className="flex items-center gap-1.5 text-[10px] font-semibold">
-              <span className="text-up">✓</span> Clear to trade
-            </p>
-            <ul className="mt-1 space-y-0.5 pl-[15px] text-[8.5px] text-muted">
-              <li>Both legs fill your full size</li>
-              <li>Both markets are live</li>
-              <li>Sent together</li>
+          <div>
+            <p className="px-0.5 pb-1 text-[8.5px] text-muted2">Venue · cost to hold a long</p>
+            <ul className="space-y-1">
+              {quotes.map((q) => (
+                <li
+                  key={q.venue}
+                  data-venue-row
+                  className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-[9.5px] ${q.picked ? "bg-raised" : "bg-raised/40"}`}
+                >
+                  <VenueLogo id={q.venue} className="size-4" />
+                  <span className={q.picked ? "font-semibold" : "text-muted"}>{VENUE[q.venue].name}</span>
+                  {q.lowest && (
+                    <span className="rounded-full bg-accent/15 px-1.5 py-px text-[7.5px] font-semibold text-accent">Lowest</span>
+                  )}
+                  <span className="ml-auto flex items-center gap-2">
+                    {q.rate !== undefined && (
+                      <span className="font-mono text-[8.5px] tabular-nums text-muted">{formatRate(q.rate)}/h</span>
+                    )}
+                    <span
+                      className={`size-2.5 rounded-full border-[1.5px] ${q.picked ? "border-accent bg-accent shadow-[inset_0_0_0_1.5px_var(--color-raised)]" : "border-white/25"}`}
+                    />
+                  </span>
+                </li>
+              ))}
             </ul>
           </div>
 
-          <ul className="space-y-1">
-            {legs.map((l) => (
-              <li key={l.venue} data-leg-row className="flex items-center gap-2 rounded-lg bg-raised px-2 py-1.5 text-[9.5px]">
-                <VenueLogo id={l.venue} className="size-4" />
-                <span className="font-semibold">{l.side}</span>
-                <span className="text-muted2">{VENUE[l.venue].name}</span>
-                {l.rate !== undefined && (
-                  <span className="ml-auto font-mono text-[8.5px] tabular-nums text-muted">{formatRate(l.rate)}/h</span>
-                )}
-              </li>
-            ))}
-          </ul>
-
           <dl className="space-y-1 px-0.5 text-[9px]">
-            {twin && (
-              <Row label="Gap per hour">
-                {twin.gapHourly === 0 ? (
-                  "no gap"
-                ) : (
-                  <span className="font-mono tabular-nums text-accent">{formatRate(twin.gapHourly)}/h</span>
-                )}
-              </Row>
-            )}
             <Row label="Kaash fee">0.05% · in signed order</Row>
             <Row label="Leverage">Venue setting</Row>
           </dl>
@@ -137,7 +128,7 @@ export function TicketPhone({ twin, phase = "idle" }: { twin?: TwinRow; phase?: 
           <span className="hero-hold mt-auto flex items-center justify-center gap-2 rounded-2xl py-3 text-[11px] font-semibold shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]">
             <span className="hero-hold-fill" />
             <span className="relative size-2.5 rounded-full border-[1.5px] border-current" />
-            <span className="relative">{phase === "open" ? "Both legs open" : "Hold to open both legs"}</span>
+            <span className="relative">{phase === "open" ? `Long open on ${picked}` : "Hold to open long"}</span>
           </span>
           <span className="mx-auto h-1 w-20 shrink-0 rounded-full bg-white/25" />
         </div>
