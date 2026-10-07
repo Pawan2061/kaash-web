@@ -1,5 +1,30 @@
 // All copy and mock data for the landing page lives here.
 
+// Site-wide SEO. `url` is the canonical origin used for OG images, the sitemap and
+// canonical links. Set NEXT_PUBLIC_SITE_URL in the deploy env to the real domain.
+export const SITE = {
+  name: "Kaash",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://kaash.app",
+  title: "Kaash — Trade perps. Earn the funding. Stay guarded.",
+  shortTitle: "Kaash",
+  tagline: "Trade perps. Earn the funding. Stay guarded.",
+  description:
+    "Kaash is a non-custodial mobile app for stock, gold and crypto perps. It checks mark, oracle and book before every order, scans funding across venues, and never holds your keys.",
+  keywords: [
+    "perps",
+    "perpetual futures",
+    "funding rate",
+    "funding arbitrage",
+    "delta neutral",
+    "Hyperliquid",
+    "stock perps",
+    "gold perps",
+    "crypto trading app",
+    "non-custodial",
+    "perp aggregator",
+  ],
+};
+
 // ponytail: placeholder, points at the footer panel. Swap for the hosted form URL (Tally, Google Forms).
 export const WAITLIST_URL = "#waitlist";
 
@@ -7,6 +32,7 @@ export const WAITLIST_URL = "#waitlist";
 export const MOCK_CONTENT = true;
 
 export const NAV_LINKS = [
+  { label: "Try it", href: "#check" },
   { label: "Product", href: "#product" },
   { label: "Venues", href: "#venues" },
   { label: "FAQ", href: "#faq" },
@@ -45,6 +71,18 @@ export const FEATURES = [
     label: "Venues",
     title: "Two venues, one position.",
     body: "Kaash watches both legs of a hedge as one position. If one leg fails, you close the other with one tap.",
+  },
+  {
+    id: "custody",
+    label: "Custody",
+    title: "Your keys never leave.",
+    body: "The trading key is created on your phone. It can place and cancel orders, but it cannot withdraw. Revoke it any time.",
+  },
+  {
+    id: "receipt",
+    label: "Receipt",
+    title: "What it actually cost.",
+    body: "Every fill comes with a receipt: what you asked for, what you got, and the fees and slippage in between.",
   },
 ];
 

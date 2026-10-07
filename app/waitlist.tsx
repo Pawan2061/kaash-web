@@ -1,18 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { EmailForm } from "./email-form";
 
 gsap.registerPlugin(useGSAP);
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function Waitlist() {
   const root = useRef<HTMLDivElement>(null);
   const phone = useRef<HTMLDivElement>(null);
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "error" | "done">("idle");
 
   useGSAP(
     () => {
@@ -53,74 +50,30 @@ export function Waitlist() {
     gsap.to(phone.current, { rotateY: 0, rotateX: 0, duration: 0.6, ease: "power2.out" });
   }
 
-  function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!EMAIL.test(email)) {
-      setStatus("error");
-      gsap.fromTo(root.current?.querySelector("[data-field]") ?? {}, { x: -6 }, { x: 0, duration: 0.4, ease: "elastic.out(1,0.4)" });
-      return;
-    }
-    setStatus("done");
-  }
-
   return (
-    <section id="waitlist" ref={root} className="border-b border-line px-6 py-20 sm:px-14 sm:py-28">
-      <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
+    <section id="waitlist" ref={root} className="frame-cross relative overflow-hidden border-b border-line px-6 py-24 sm:px-14 sm:py-32">
+      <div aria-hidden className="grid-lines pointer-events-none absolute inset-0 opacity-70" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-40 left-1/2 h-[36rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_255_255/0.05),transparent)]"
+      />
+      <div className="relative grid items-center gap-16 lg:grid-cols-[1.15fr_1fr]">
         {/* Copy + form */}
         <div data-reveal>
-          <p className="label text-accent">Waitlist</p>
-          <h2 className="mt-5 text-[clamp(2rem,4.6vw,3.25rem)] font-light leading-[1.08] tracking-tight">
-            Be first to
+          <p className="label inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1.5">
+            <span className="live-dot" aria-hidden /> iPhone &amp; Android · launching soon
+          </p>
+          <h2 className="display mt-7 text-[clamp(2.75rem,6.4vw,5.25rem)]">
+            Be first on
             <br />
-            trade guarded.
+            the <span className="serif pr-2">app.</span>
           </h2>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-muted">
+          <p className="mt-6 max-w-md text-[15px] leading-relaxed text-muted">
             Early access to the mobile app, the funding scanner and the venue aggregator. Kaash is on testnet
             today — no funds at risk.
           </p>
 
-          {status === "done" ? (
-            <div className="mt-8 flex max-w-md items-center gap-4 rounded-xl border border-accent/40 bg-accent/10 p-5">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-lg text-[#0a0b0d]">
-                ✓
-              </span>
-              <div>
-                <p className="text-sm text-fg">You&apos;re on the list.</p>
-                <p className="text-sm text-muted">We&apos;ll email your early access when the next build ships.</p>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={onSubmit} className="mt-8 max-w-md" noValidate>
-              <div
-                data-field
-                className={`flex items-center gap-2 rounded-full border bg-bg p-1.5 pl-5 transition-colors ${
-                  status === "error" ? "border-down" : "border-line focus-within:border-accent/60"
-                }`}
-              >
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (status === "error") setStatus("idle");
-                  }}
-                  placeholder="you@email.com"
-                  aria-label="Email address"
-                  aria-invalid={status === "error"}
-                  className="min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-muted2"
-                />
-                <button
-                  type="submit"
-                  className="shrink-0 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-[#0a0b0d] transition-colors hover:bg-[#d7f588]"
-                >
-                  Join the waitlist
-                </button>
-              </div>
-              <p className={`mt-2 pl-5 text-xs ${status === "error" ? "text-down" : "text-muted2"}`}>
-                {status === "error" ? "Enter a valid email address." : "One email. No spam. Unsubscribe anytime."}
-              </p>
-            </form>
-          )}
+          <EmailForm id="waitlist-email" className="mt-8 max-w-md" cta="Notify me" hint="One email when Kaash ships on iPhone and Android." />
         </div>
 
         {/* Animated app demo */}
@@ -129,13 +82,13 @@ export function Waitlist() {
             ref={phone}
             onPointerMove={onTilt}
             onPointerLeave={resetTilt}
-            className="relative w-[280px] touch-none rounded-[2.2rem] border border-line bg-[#0f1115] p-3 shadow-2xl shadow-black/50 [transform-style:preserve-3d]"
+            className="ring-hairline relative w-[280px] touch-none rounded-[2.2rem] bg-[#0f1115] p-3 shadow-[0_50px_100px_-30px_rgb(0_0_0/0.95)] [transform-style:preserve-3d]"
           >
             <div className="overflow-hidden rounded-[1.7rem] border border-line bg-bg">
               {/* App header */}
               <div className="flex items-center justify-between px-4 pt-4">
                 <span className="font-brand text-sm font-bold lowercase text-fg">kaash</span>
-                <span className="label text-[0.5rem]">BTC-PERP</span>
+                <span className="text-[11px] text-muted">BTC-PERP</span>
               </div>
               {/* Price + pulse */}
               <div className="flex items-center gap-2 px-4 pt-2">
@@ -158,7 +111,7 @@ export function Waitlist() {
               </svg>
               {/* Verdict card */}
               <div className="relative m-4 rounded-xl border border-line bg-panel p-4">
-                <p data-checking className="font-mono text-xs tracking-wider text-muted">
+                <p data-checking className="invisible font-mono text-xs tracking-wider text-muted">
                   KAASH CHECK · RUNNING…
                 </p>
                 <div data-verdict>

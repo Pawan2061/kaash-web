@@ -3,99 +3,124 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { VENUES } from "./content";
 
-gsap.registerPlugin(useGSAP, MotionPathPlugin);
+gsap.registerPlugin(useGSAP, MotionPathPlugin, ScrollTrigger);
 
 // Ambient "wiring" behind the page. The centered column is opaque, so you only see
-// this in the side gutters — curves that arc out of the left gutter, pass behind
-// the page, and re-emerge on the right, with pulses flowing across them. It reads
-// as one connected system the page sits on top of. A lime glow in each gutter
-// tracks the cursor's height so the sides react to where you are.
+// this in the side gutters: curves that arc out of the left gutter, pass behind
+// the page and re-emerge on the right, carrying venue logos and data packets.
+// It reads as one connected system the page sits on. It reacts to you:
+//   - the wiring leans toward the cursor and a faint light follows it in the gutters
+//   - scrolling speeds the traffic up with your scroll velocity, then it settles
 
 const VB_W = 1920;
 const VB_H = 1200;
-const RIDERS = 3; // venue logos streaming along each curve
+const RIDERS = 3; // venue logos per curve
+const PACKETS = 2; // fast lime dots per curve
 
-// Soft left↔right curves at varied heights; each dips or rises through the centre.
 const CURVES = [
-  { y: 150, bend: -140 },
-  { y: 360, bend: 160 },
-  { y: 560, bend: -110 },
-  { y: 720, bend: 150 },
-  { y: 900, bend: -160 },
-  { y: 1060, bend: 120 },
+  { y: 130, bend: -150 },
+  { y: 330, bend: 170 },
+  { y: 540, bend: -120 },
+  { y: 720, bend: 160 },
+  { y: 900, bend: -170 },
+  { y: 1080, bend: 130 },
 ].map(({ y, bend }, i) => ({
   id: `bd-curve-${i}`,
   d: `M -60 ${y} C ${VB_W * 0.3} ${y + bend} ${VB_W * 0.7} ${y - bend} ${VB_W + 60} ${y}`,
-  dur: 9 + i * 1.4,
+  dur: 16 + i * 2.2,
   dir: i % 2 === 0 ? 1 : -1,
 }));
 
 export function Backdrop() {
   const root = useRef<HTMLDivElement>(null);
   const plane = useRef<SVGGElement>(null);
+  const glow = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      // Flow along each curve: a dashed stroke drifting, plus a pulse travelling it.
+      const flows: gsap.core.Tween[] = [];
+
       CURVES.forEach((c) => {
-        gsap.to(`#${c.id}`, {
-          strokeDashoffset: c.dir * -40,
-          duration: c.dur * 0.5,
-          ease: "none",
-          repeat: -1,
-        });
-        for (let k = 0; k < RIDERS; k++) {
-          const t = gsap.to(`#${c.id}-dot-${k}`, {
-            motionPath: {
-              path: `#${c.id}`,
-              align: `#${c.id}`,
-              alignOrigin: [0.5, 0.5],
-              start: c.dir > 0 ? 0 : 1,
-              end: c.dir > 0 ? 1 : 0,
-            },
-            duration: c.dur,
+        // The dashed track drifts in the direction of travel.
+        flows.push(
+          gsap.to(`#${c.id}`, { strokeDashoffset: c.dir * -72, duration: 6, ease: "none", repeat: -1 }),
+        );
+        const along = (sel: string, dur: number, offset: number) => {
+          const t = gsap.to(sel, {
+            motionPath: { path: `#${c.id}`, align: `#${c.id}`, alignOrigin: [0.5, 0.5], start: c.dir > 0 ? 0 : 1, end: c.dir > 0 ? 1 : 0 },
+            duration: dur,
             ease: "none",
             repeat: -1,
           });
-          t.progress(k / RIDERS); // space the riders evenly along the curve
-        }
+          t.progress(offset);
+          flows.push(t);
+        };
+        for (let k = 0; k < RIDERS; k++) along(`#${c.id}-r${k}`, c.dur, k / RIDERS);
+        for (let k = 0; k < PACKETS; k++) along(`#${c.id}-p${k}`, c.dur * 0.42, (k + 0.5) / PACKETS);
+      });
+
+      // Logos "breathe" so the stream doesn't feel mechanical.
+      gsap.to("[data-rider]", {
+        scale: 1.12,
+        transformOrigin: "center",
+        duration: 1.8,
+        ease: "sine.inOut",
+        repeat: -1,
+        yoyo: true,
+        stagger: { each: 0.3, from: "random" },
+      });
+
+      // Scroll velocity → traffic speed. A fast flick sends everything rushing,
+      // then it eases back to cruising speed.
+      const speed = { v: 1 };
+      const apply = () => flows.forEach((t) => t.timeScale(speed.v));
+      ScrollTrigger.create({
+        onUpdate: (self) => {
+          const boost = 1 + Math.min(Math.abs(self.getVelocity()) / 450, 7);
+          if (boost > speed.v) {
+            speed.v = boost;
+            apply();
+          }
+          gsap.to(speed, { v: 1, duration: 1.4, ease: "power2.out", overwrite: true, onUpdate: apply });
+        },
       });
     },
     { scope: root },
   );
 
-  // The curves drift a touch toward the cursor — a subtle reaction, no glow.
+  // The wiring leans toward the cursor and a soft lime glow follows it.
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
-    const px = gsap.quickTo(plane.current, "x", { duration: 1.1, ease: "power2.out" });
-    const py = gsap.quickTo(plane.current, "y", { duration: 1.1, ease: "power2.out" });
-    let frame = 0;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const px = gsap.quickTo(plane.current, "x", { duration: 1.4, ease: "power3.out" });
+    const py = gsap.quickTo(plane.current, "y", { duration: 1.4, ease: "power3.out" });
+    const gx = gsap.quickTo(glow.current, "x", { duration: 0.8, ease: "power3.out" });
+    const gy = gsap.quickTo(glow.current, "y", { duration: 0.8, ease: "power3.out" });
     const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        px((e.clientX / window.innerWidth - 0.5) * 26);
-        py((e.clientY / window.innerHeight - 0.5) * 18);
-      });
+      px((e.clientX / window.innerWidth - 0.5) * 40);
+      py((e.clientY / window.innerHeight - 0.5) * 28);
+      gx(e.clientX);
+      gy(e.clientY);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", onMove);
-    };
+    return () => window.removeEventListener("pointermove", onMove);
   }, []);
 
   return (
-    <div
-      ref={root}
-      aria-hidden
-      className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden lg:block"
-    >
-      <svg viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
+    <div ref={root} aria-hidden className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden lg:block">
+      <div
+        ref={glow}
+        className="absolute -left-[260px] -top-[260px] size-[520px] rounded-full bg-[radial-gradient(closest-side,rgb(255_255_255/0.035),transparent)]"
+      />
+      <svg
+        viewBox={`0 0 ${VB_W} ${VB_H}`}
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 size-full [mask-image:linear-gradient(180deg,transparent,#000_12%,#000_88%,transparent)]"
+      >
         <g ref={plane}>
           {CURVES.map((c, i) => (
             <g key={c.id}>
@@ -103,18 +128,22 @@ export function Backdrop() {
                 id={c.id}
                 d={c.d}
                 fill="none"
-                stroke={`color-mix(in srgb, ${VENUES[i % VENUES.length].accent} 22%, transparent)`}
+                stroke={`color-mix(in srgb, ${VENUES[i % VENUES.length].accent} 28%, transparent)`}
                 strokeWidth="1.2"
                 strokeDasharray="2 16"
                 strokeLinecap="round"
               />
-              {/* a stream of venue logos flows along each curve */}
+              {Array.from({ length: PACKETS }).map((_, k) => (
+                <circle key={`p${k}`} id={`${c.id}-p${k}`} r="2" fill={VENUES[i % VENUES.length].accent} opacity="0.8" />
+              ))}
               {Array.from({ length: RIDERS }).map((_, k) => {
                 const venue = VENUES[(i + k * 2) % VENUES.length];
                 return (
-                  <g key={k} id={`${c.id}-dot-${k}`} opacity="0.9">
-                    <circle r="15" fill="#0f1115" stroke={`color-mix(in srgb, ${venue.accent} 55%, transparent)`} strokeWidth="1" />
-                    <image href={`/logos/${venue.slug}.svg`} x="-10" y="-10" width="20" height="20" />
+                  <g key={`r${k}`} id={`${c.id}-r${k}`}>
+                    <g data-rider>
+                      <circle r="16" fill="#0f1115" stroke={`color-mix(in srgb, ${venue.accent} 55%, transparent)`} strokeWidth="1" />
+                      <image href={`/logos/${venue.slug}.svg`} x="-10" y="-10" width="20" height="20" />
+                    </g>
                   </g>
                 );
               })}
