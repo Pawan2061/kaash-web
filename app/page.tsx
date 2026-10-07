@@ -10,7 +10,7 @@ import { OrderSteps } from "./order-steps";
 import { getPrices } from "./prices";
 import { TwinBoard } from "./twin-board";
 import { getTwinBoard, type TwinBoard as Board } from "./twins";
-import { SectionHeader, VenueChip, sectionClass } from "./ui";
+import { SectionHeader, VenueLogo, sectionClass } from "./ui";
 import { Waitlist } from "./waitlist";
 
 // Structured data: who we are, the site, and the FAQ (eligible for rich results).
@@ -106,7 +106,7 @@ function VenueBand() {
         {VENUES.map((v) => (
           <li key={v.id}>
             <span className="flex items-center gap-3">
-              <VenueChip mono={v.mono} />
+              <VenueLogo id={v.id} />
               <span className="text-[15px] font-medium tracking-tight text-fg/90">{v.name}</span>
             </span>
             <ul className="mt-3 space-y-1 text-[12px] leading-snug text-muted2">

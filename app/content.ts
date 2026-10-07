@@ -33,7 +33,7 @@ export const WAITLIST_URL = "#waitlist";
 export const NAV_LINKS = [
   { label: "Live twins", href: "#twins" },
   { label: "How it works", href: "#how" },
-  { label: "The order path", href: "#order-path" },
+  { label: "Orders", href: "#order-path" },
   { label: "FAQ", href: "#faq" },
 ];
 
@@ -42,20 +42,25 @@ export type VenueId = "hl" | "pac" | "phx" | "gm";
 // The single source for every place a venue appears. `wallet` is the kind of
 // account Kaash uses on the venue, `pricing` is how the venue prices a trade, and
 // `hold` is how it charges a position.
+//
+// `logo` is the venue's own icon, copied unchanged from its site on 2026-10-08
+// (hyperliquid.xyz, pacifica.fi, phoenix.trade, gmtrade.xyz). `bleed` marks artwork
+// that carries its own background and fills its chip; the others are bare marks
+// that sit inset on a dark chip.
 export type Venue = {
   id: VenueId;
   name: string;
-  mono: string;
+  logo: { src: string; bleed: boolean };
   wallet: "Ethereum" | "Solana";
   pricing: "book" | "pool";
   hold: "funding" | "funding+borrow";
 };
 
 export const VENUES: Venue[] = [
-  { id: "hl", pricing: "book", name: "Hyperliquid", mono: "HL", wallet: "Ethereum", hold: "funding" },
-  { id: "pac", pricing: "book", name: "Pacifica", mono: "PAC", wallet: "Solana", hold: "funding" },
-  { id: "phx", pricing: "book", name: "Phoenix", mono: "PX", wallet: "Solana", hold: "funding" },
-  { id: "gm", pricing: "pool", name: "GMTrade", mono: "GM", wallet: "Solana", hold: "funding+borrow" },
+  { id: "hl", pricing: "book", name: "Hyperliquid", logo: { src: "/venues/hyperliquid.png", bleed: false }, wallet: "Ethereum", hold: "funding" },
+  { id: "pac", pricing: "book", name: "Pacifica", logo: { src: "/venues/pacifica.svg", bleed: true }, wallet: "Solana", hold: "funding" },
+  { id: "phx", pricing: "book", name: "Phoenix", logo: { src: "/venues/phoenix.png", bleed: false }, wallet: "Solana", hold: "funding" },
+  { id: "gm", pricing: "pool", name: "GMTrade", logo: { src: "/venues/gmtrade.svg", bleed: true }, wallet: "Solana", hold: "funding+borrow" },
 ];
 
 export const VENUE: Record<VenueId, Venue> = Object.fromEntries(VENUES.map((v) => [v.id, v])) as Record<VenueId, Venue>;

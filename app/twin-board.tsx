@@ -1,6 +1,6 @@
 import { VENUE } from "./content";
 import type { Leg, TwinBoard as Board, TwinRow } from "./twins";
-import { VenueChip } from "./ui";
+import { VenueLogo } from "./ui";
 
 const SOURCE = "Mainnet market data, read directly from Hyperliquid and Pacifica";
 
@@ -32,7 +32,7 @@ function LegCell({ leg, row }: { leg: Leg; row: TwinRow }) {
   return (
     <td className="px-5 py-2.5 max-lg:col-span-2 max-lg:block lg:px-6 lg:py-5">
       <span className="flex items-center gap-2.5">
-        <VenueChip mono={venue.mono} className="lg:hidden" />
+        <VenueLogo id={leg.venue} className="size-7 lg:hidden" />
         <span className="sr-only">{venue.name}: </span>
         <span className="font-mono text-base tabular-nums text-fg lg:text-lg">
           {formatRate(leg.fundingHourly)}
@@ -40,7 +40,7 @@ function LegCell({ leg, row }: { leg: Leg; row: TwinRow }) {
         </span>
         {row.gapHourly !== 0 && <Side side={row.long === leg.venue ? "long" : "short"} />}
       </span>
-      <span className="mt-1.5 block font-mono text-[11px] text-muted2 max-lg:pl-[46px]">{leg.market}</span>
+      <span className="mt-1.5 block font-mono text-[11px] text-muted2 max-lg:pl-[38px]">{leg.market}</span>
     </td>
   );
 }
@@ -83,7 +83,7 @@ export function TwinBoard({ board }: { board: Board }) {
             {(["hl", "pac"] as const).map((id) => (
               <th key={id} scope="col" className="px-6 py-3.5 font-normal">
                 <span className="flex items-center gap-2.5">
-                  <VenueChip mono={VENUE[id].mono} />
+                  <VenueLogo id={id} />
                   {VENUE[id].name}
                 </span>
               </th>

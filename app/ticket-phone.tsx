@@ -1,7 +1,10 @@
+import { VENUE } from "./content";
+import { VenueLogo } from "./ui";
+
 const LEGS = [
-  { mono: "HL", side: "Long", venue: "Hyperliquid" },
-  { mono: "PAC", side: "Short", venue: "Pacifica" },
-];
+  { id: "hl", side: "Long" },
+  { id: "pac", side: "Short" },
+] as const;
 
 // The hero's phone, drawn in code so it cannot go stale the way a screenshot does.
 // It shows the ticket: one size, two legs, one hold button. The size is an input;
@@ -34,12 +37,10 @@ export function TicketPhone() {
 
           <ul className="mt-5 flex flex-col gap-1.5">
             {LEGS.map((leg) => (
-              <li key={leg.mono} className="flex items-center gap-2 rounded-xl bg-panel px-2.5 py-2 text-[10px]">
-                <span className="grid h-5 min-w-6 shrink-0 place-items-center rounded-md bg-[#0d0f12] px-1 font-mono text-[7px] font-medium tracking-wider text-fg shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]">
-                  {leg.mono}
-                </span>
+              <li key={leg.id} className="flex items-center gap-2 rounded-xl bg-panel px-2.5 py-2 text-[10px]">
+                <VenueLogo id={leg.id} className="size-5" />
                 <span className="font-medium">{leg.side}</span>
-                <span className="text-muted2">{leg.venue}</span>
+                <span className="text-muted2">{VENUE[leg.id].name}</span>
                 <span className="ml-auto size-1.5 rounded-full bg-up" />
               </li>
             ))}

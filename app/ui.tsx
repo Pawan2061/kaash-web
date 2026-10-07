@@ -1,5 +1,7 @@
 // Shared building blocks for the landing page sections.
 
+import { VENUE, type VenueId } from "./content";
+
 export const sectionClass = "frame-cross border-b border-line px-6 py-24 sm:px-14 sm:py-32";
 
 export function Arrow({ className = "" }: { className?: string }) {
@@ -67,14 +69,16 @@ export function SectionHeader({
 }
 
 // Venue mark. Monograms for all four, as in the mobile app, so the set is consistent.
-export function VenueChip({ mono, className = "" }: { mono: string; className?: string }) {
+// A venue's own logo in a small chip. Decorative: the venue's name sits beside it
+// wherever it is used. Size it with a `size-*` class.
+export function VenueLogo({ id, className = "size-7" }: { id: VenueId; className?: string }) {
+  const { src, bleed } = VENUE[id].logo;
   return (
     <span
       aria-hidden
-      className={`inline-grid h-7 min-w-9 shrink-0 place-items-center rounded-md border border-line-strong bg-bg px-1.5 font-mono text-[10px] font-medium tracking-wider text-fg ${className}`}
-    >
-      {mono}
-    </span>
+      className={`inline-block shrink-0 rounded-[28%] border border-line-strong bg-[#0d0f12] bg-center bg-no-repeat ${className}`}
+      style={{ backgroundImage: `url(${src})`, backgroundSize: bleed ? "cover" : "62%" }}
+    />
   );
 }
 

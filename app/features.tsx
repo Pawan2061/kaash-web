@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { FEATURES } from "./content";
-import { SectionHeader, VenueChip, sectionClass } from "./ui";
+import { FEATURES, VENUE } from "./content";
+import { SectionHeader, VenueLogo, sectionClass } from "./ui";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -26,9 +26,9 @@ const rowClass = "flex items-center justify-between rounded-lg border border-lin
 
 const HOLD_MS = 800;
 const HOLD_LEGS = [
-  { mono: "HL", side: "Long", venue: "Hyperliquid" },
-  { mono: "PAC", side: "Short", venue: "Pacifica" },
-];
+  { id: "hl", side: "Long" },
+  { id: "pac", side: "Short" },
+] as const;
 
 // The lead card's art is the feature itself: hold the button, as in the app, and
 // both legs open on the same frame. It resets so it can be tried again.
@@ -78,10 +78,10 @@ function HoldDemo() {
       </div>
       <ul className="flex min-w-0 flex-1 flex-col gap-2">
         {HOLD_LEGS.map((leg) => (
-          <li key={leg.mono} className="hold-leg flex items-center gap-3 rounded-xl border border-line bg-bg/60 px-3 py-2.5 text-[13px]">
-            <VenueChip mono={leg.mono} />
+          <li key={leg.id} className="hold-leg flex items-center gap-3 rounded-xl border border-line bg-bg/60 px-3 py-2.5 text-[13px]">
+            <VenueLogo id={leg.id} />
             <span className="min-w-0 flex-1 truncate">
-              {leg.side} <span className="text-muted2">· {leg.venue}</span>
+              {leg.side} <span className="text-muted2">· {VENUE[leg.id].name}</span>
             </span>
             <span className="hold-status font-mono text-[11px]">
               <span className="hold-ready text-muted2">Ready</span>

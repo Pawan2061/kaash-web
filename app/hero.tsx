@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { HOLD_LABEL, VENUES, type Venue } from "./content";
 import { EmailForm } from "./email-form";
 import { TicketPhone } from "./ticket-phone";
-import { Arrow } from "./ui";
+import { Arrow, VenueLogo } from "./ui";
 import { pageZoom } from "./zoom";
 
 // The hero: the Kaash app, with its four venues plugged into it.
@@ -444,13 +444,13 @@ export function Hero() {
                 style={{ transform: "translate(-200px,-200px)" }}
               >
                 <span
-                  className={`grid size-11 place-items-center rounded-full border bg-[#0d0f12]/90 font-mono text-[10px] font-medium tracking-wider text-fg backdrop-blur transition-[transform,border-color,box-shadow] duration-300 ease-[var(--ease-out-expo)] ${
+                  className={`grid size-11 place-items-center rounded-full border bg-[#0d0f12]/90 backdrop-blur transition-[transform,border-color,box-shadow] duration-300 ease-[var(--ease-out-expo)] ${
                     hover === i
                       ? "scale-125 border-white/50 shadow-[0_0_36px_-6px_rgb(255_255_255/0.5)]"
                       : "border-white/20 shadow-[0_0_16px_-6px_rgb(255_255_255/0.4)]"
                   }`}
                 >
-                  {v.mono}
+                  <VenueLogo id={v.id} className="size-6 border-0 bg-transparent" />
                 </span>
                 {hover === i && (
                   <span

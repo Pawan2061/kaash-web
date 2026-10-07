@@ -144,9 +144,15 @@ export function Backdrop() {
                   <g key={`r${k}`} id={`${c.id}-r${k}`}>
                     <g data-rider>
                       <circle r="16" fill="#0f1115" stroke="rgb(255 255 255 / 0.22)" strokeWidth="1" />
-                      <text y="3.5" textAnchor="middle" fontSize="9" fill="var(--color-muted)" fontFamily="var(--font-mono)">
-                        {venue.mono}
-                      </text>
+                      <image
+                        href={venue.logo.src}
+                        x={venue.logo.bleed ? -9 : -8}
+                        y={venue.logo.bleed ? -9 : -8}
+                        width={venue.logo.bleed ? 18 : 16}
+                        height={venue.logo.bleed ? 18 : 16}
+                        opacity="0.8"
+                        style={{ clipPath: "inset(0 round 26%)" }}
+                      />
                     </g>
                   </g>
                 );
