@@ -204,10 +204,7 @@ export function Hero({ twin }: { twin?: TwinRow }) {
             <span aria-hidden className="hero-glow" />
             <TicketPhone twin={twin} phase={phase} />
             <LegCallouts legs={legs} box={box} />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 rounded-[16.35%/7.8%] bg-[linear-gradient(115deg,transparent_35%,rgb(255_255_255/0.06)_48%,transparent_60%)]"
-            />
+            <div aria-hidden className="phone-sheen" />
           </div>
         </div>
       </div>
