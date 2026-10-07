@@ -434,6 +434,127 @@ nav .btn {
   padding: 0.45rem 0.8rem 0.55rem;
 }
 
+/* The hero plays a hold on a loop ([data-phase] on the phone's box). Nothing in
+   it transforms the phone or a card's text, so both stay sharp: the button fills
+   with clip-path, colours and opacity change, and only a ring and a glow scale. */
+.hero-hold {
+  position: relative;
+  overflow: hidden;
+  background: #34421f;
+  color: #e6f7b8;
+  transition:
+    background-color 300ms ease-out,
+    color 300ms ease-out;
+}
+.hero-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: rgb(200 241 105 / 0.32);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 300ms ease-out;
+}
+[data-phase="holding"] .hero-hold-fill {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path var(--hold) linear;
+}
+[data-phase="open"] .hero-hold {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.hero-glow {
+  position: absolute;
+  inset: 8% -18%;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(200 241 105 / 0.22), transparent);
+  opacity: 0.25;
+  transition: opacity 900ms ease-out;
+}
+[data-phase="open"] .hero-glow {
+  opacity: 1;
+  transition-duration: 400ms;
+}
+
+.leg-card {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  width: 180px;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 1rem;
+  background: rgb(20 22 26 / 0.96);
+  padding: 0.6rem 0.7rem;
+  text-align: left;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 24px 50px -18px rgb(0 0 0 / 0.95);
+  transition:
+    opacity 300ms ease-out,
+    transform 400ms var(--ease-out-expo),
+    border-color 300ms ease-out;
+  transition-delay: calc(var(--i) * 90ms + 150ms), calc(var(--i) * 90ms + 150ms), 0ms;
+}
+/* Each overlaps its own side of the phone. The offsets keep the left card clear
+   of the hero copy and the right card inside the page column. */
+.leg-card-left {
+  right: calc(100% - 112px);
+  @starting-style {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+.leg-card-right {
+  left: calc(100% - 86px);
+  @starting-style {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+.leg-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--color-muted2);
+  transition: background-color 300ms ease-out;
+}
+[data-phase="open"] .leg-card {
+  border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+}
+[data-phase="open"] .leg-dot {
+  background: var(--color-accent);
+}
+/* Both rings fire on the same frame: the legs open together. */
+.leg-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--color-accent);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-phase="open"] .leg-card::after {
+  animation: leg-ring 800ms ease-out;
+}
+@keyframes leg-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.08, 1.22);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leg-card {
+    transition: none;
+  }
+}
+
 /* Hold-to-open demo in the lead product card. The fill tracks the hold linearly
    and snaps back fast on an early release. */
 .hold-button {

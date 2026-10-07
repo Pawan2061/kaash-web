@@ -6,11 +6,14 @@ import { VenueLogo } from "./ui";
 const AMOUNTS = ["$25", "$150", "$500", "$5k", "$50k"];
 const SELECTED = "$150";
 
-type Leg = { venue: VenueId; side: "Long" | "Short"; rate?: number };
+export type Leg = { venue: VenueId; side: "Long" | "Short"; rate?: number };
+
+// The hold the hero plays on a loop: waiting, the button filling, both legs open.
+export type HoldPhase = "idle" | "holding" | "open";
 
 // With live rates the ticket follows the board's widest twin: long the cheaper
 // venue, short the dearer one. Without them it shows the two legs and no rate.
-function legsOf(twin?: TwinRow): Leg[] {
+export function legsOf(twin?: TwinRow): Leg[] {
   if (!twin) return [{ venue: "hl", side: "Long" }, { venue: "pac", side: "Short" }];
   const rate = (id: VenueId) => twin.legs.find((l) => l.venue === id)?.fundingHourly;
   return [
@@ -24,7 +27,7 @@ function legsOf(twin?: TwinRow): Leg[] {
 // the market screen, amount, quick sizes, fill meter, check, legs, hold button.
 // The amount is an input, the rates are the board's live ones, and the fee is the
 // builder fee the server is configured with.
-export function TicketPhone({ twin }: { twin?: TwinRow }) {
+export function TicketPhone({ twin, phase = "idle" }: { twin?: TwinRow; phase?: HoldPhase }) {
   const asset = twin?.asset ?? "GOLD";
   const legs = legsOf(twin);
   return (
@@ -106,7 +109,7 @@ export function TicketPhone({ twin }: { twin?: TwinRow }) {
 
           <ul className="space-y-1">
             {legs.map((l) => (
-              <li key={l.venue} className="flex items-center gap-2 rounded-lg bg-raised px-2 py-1.5 text-[9.5px]">
+              <li key={l.venue} data-leg-row className="flex items-center gap-2 rounded-lg bg-raised px-2 py-1.5 text-[9.5px]">
                 <VenueLogo id={l.venue} className="size-4" />
                 <span className="font-semibold">{l.side}</span>
                 <span className="text-muted2">{VENUE[l.venue].name}</span>
@@ -131,9 +134,10 @@ export function TicketPhone({ twin }: { twin?: TwinRow }) {
             <Row label="Leverage">Venue setting</Row>
           </dl>
 
-          <span className="mt-auto flex items-center justify-center gap-2 rounded-2xl bg-[#34421f] py-3 text-[11px] font-semibold text-[#e6f7b8] shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]">
-            <span className="size-2.5 rounded-full border-[1.5px] border-current" />
-            Hold to open both legs
+          <span className="hero-hold mt-auto flex items-center justify-center gap-2 rounded-2xl py-3 text-[11px] font-semibold shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]">
+            <span className="hero-hold-fill" />
+            <span className="relative size-2.5 rounded-full border-[1.5px] border-current" />
+            <span className="relative">{phase === "open" ? "Both legs open" : "Hold to open both legs"}</span>
           </span>
           <span className="mx-auto h-1 w-20 shrink-0 rounded-full bg-white/25" />
         </div>
