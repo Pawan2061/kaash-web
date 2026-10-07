@@ -201,10 +201,8 @@ export function Hero({ twin }: { twin?: TwinRow }) {
             style={{ "--hold": `${HOLD_MS}ms` } as React.CSSProperties}
             className="relative aspect-[954/2005] w-[272px] max-sm:[zoom:0.8] lg:[zoom:1.25]"
           >
-            <span aria-hidden className="hero-glow" />
             <TicketPhone twin={twin} phase={phase} />
             <LegCallouts legs={legs} box={box} />
-            <div aria-hidden className="phone-sheen" />
           </div>
         </div>
       </div>
