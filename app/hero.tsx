@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { HOLD_LABEL, VENUES, type Venue } from "./content";
 import { EmailForm } from "./email-form";
 import { TicketPhone } from "./ticket-phone";
+import type { TwinRow } from "./twins";
 import { Arrow, VenueLogo } from "./ui";
 import { pageZoom } from "./zoom";
 
@@ -54,7 +55,7 @@ function hash(s: string) {
 
 const qb = (a: number, c: number, b: number, t: number) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * c + t * t * b;
 
-export function Hero() {
+export function Hero({ twin }: { twin?: TwinRow }) {
   const stage = useRef<HTMLDivElement>(null);
   const phone = useRef<HTMLDivElement>(null);
   const tiltEl = useRef<HTMLDivElement>(null);
@@ -409,10 +410,11 @@ export function Hero() {
 
             <span ref={ripple} aria-hidden className="pointer-events-none absolute size-0 rounded-full border border-white/40" />
 
-            {/* the phone */}
+            {/* the phone: laid out at one size, and scaled as a whole on small screens
+                so the ticket inside keeps its proportions */}
             <div
               ref={phone}
-              className="absolute left-1/2 top-1/2 w-[200px] -translate-x-1/2 -translate-y-1/2 sm:w-[240px]"
+              className="absolute left-1/2 top-1/2 w-[272px] -translate-x-1/2 -translate-y-1/2 max-sm:[zoom:0.8]"
             >
               <div ref={tiltEl} className="relative aspect-[954/2005] [transform-style:preserve-3d]">
                 <span
@@ -420,7 +422,7 @@ export function Hero() {
                   aria-hidden
                   className="pointer-events-none absolute inset-0 rounded-[16.35%/7.8%] opacity-0 [--glow:var(--color-accent)]"
                 />
-                <TicketPhone />
+                <TicketPhone twin={twin} />
                 <div
                   aria-hidden
                   className="pointer-events-none absolute inset-0 rounded-[16.35%/7.8%] bg-[linear-gradient(115deg,transparent_35%,rgb(255_255_255/0.06)_48%,transparent_60%)]"

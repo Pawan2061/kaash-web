@@ -449,6 +449,7 @@ nav .btn {
     0 60px 120px -30px rgb(0 0 0 / 0.95);
 }
 .phone-screen {
+  position: relative;
   display: flex;
   height: 100%;
   flex-direction: column;
@@ -456,6 +457,18 @@ nav .btn {
   border-radius: 14.6% / 6.9%;
   background: var(--color-bg);
   text-align: left;
+}
+/* The ticket is a sheet over the market screen, as in the app. */
+.phone-sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.6rem;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 1.35rem 1.35rem 0 0;
+  background: var(--color-panel);
+  padding: 0.45rem 0.8rem 0.55rem;
 }
 
 /* Hold-to-open demo in the lead product card. The fill tracks the hold linearly
