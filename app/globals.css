@@ -242,6 +242,9 @@ textarea:focus-visible {
 .btn:active {
   transform: scale(0.97);
 }
+.btn:disabled {
+  opacity: 0.6;
+}
 /* Magnetic buttons are moved by GSAP; a CSS transform transition would lag it. */
 .btn[data-magnetic],
 nav .btn {
@@ -387,6 +390,47 @@ nav .btn {
     filter: blur(4px);
   }
 }
+/* Waitlist confirmation: two states share one grid cell, so the swap moves
+   nothing around it. The incoming state is slower than the outgoing one. */
+.swap-stack {
+  display: grid;
+}
+.swap-stack > * {
+  grid-area: 1 / 1;
+}
+.swap-before,
+.swap-after {
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out;
+}
+.swap-after {
+  opacity: 0;
+  transform: translateY(14px);
+}
+[data-done] .swap-before {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+[data-done] .swap-after {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 300ms ease-out 120ms,
+    transform 450ms var(--ease-out-expo) 120ms;
+}
+[data-done] .swap-late {
+  transition-delay: 320ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swap-before,
+  .swap-after,
+  [data-done] .swap-after {
+    transform: none;
+    transition: opacity 150ms ease-out;
+  }
+}
+
 /* Scroll progress bar, fixed at the very top of the viewport. */
 .scroll-progress {
   position: fixed;

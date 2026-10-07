@@ -18,11 +18,20 @@ const MESSAGE: Partial<Record<Status, string>> = {
   closed: "The waitlist is not open yet.",
 };
 
-type Props = { id: string; className?: string; size?: "md" | "lg"; cta?: string; autoFocus?: boolean; hint?: string };
+type Props = {
+  id: string;
+  className?: string;
+  size?: "md" | "lg";
+  cta?: string;
+  autoFocus?: boolean;
+  hint?: string;
+  /** Called with the email after a successful signup. The caller then shows the confirmation, and the form stays as it is. */
+  onDone?: (email: string) => void;
+};
 
 export const EmailForm = forwardRef<HTMLDivElement, Props>(
   function EmailForm(
-    { id, className = "", size = "md", cta = "Notify me", autoFocus = false, hint = "One email when the app ships." },
+    { id, className = "", size = "md", cta = "Notify me", autoFocus = false, hint = "One email when the app ships.", onDone },
     ref,
   ) {
     const field = useRef<HTMLDivElement>(null);
@@ -51,7 +60,10 @@ export const EmailForm = forwardRef<HTMLDivElement, Props>(
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email }),
         });
-        setStatus(res.ok ? "done" : "failed");
+        if (res.ok && onDone) {
+          setStatus("idle");
+          onDone(email);
+        } else setStatus(res.ok ? "done" : "failed");
       } catch {
         setStatus("failed");
       }
