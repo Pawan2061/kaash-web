@@ -71,13 +71,17 @@ export function Nav({ prices }: { prices: Price[] }) {
   const target = hover ?? current;
   useGSAP(
     () => {
-      const el = target ? list.current?.querySelector<HTMLElement>(`a[href="${target}"]`) : null;
-      if (!el || !pill.current) {
+      const ul = list.current;
+      const el = target ? ul?.querySelector<HTMLElement>(`a[href="${target}"]`) : null;
+      if (!ul || !el || !pill.current) {
         if (pill.current && gsap.getProperty(pill.current, "opacity") !== 0) gsap.to(pill.current, { autoAlpha: 0, duration: 0.25 });
         return;
       }
+      // Measure against the list itself: each link's offsetParent is its <li>, so
+      // offsetLeft would always be ~0 and park the pill on the first link.
+      const left = el.getBoundingClientRect().left - ul.getBoundingClientRect().left;
       gsap.to(pill.current, {
-        x: el.offsetLeft,
+        x: left,
         width: el.offsetWidth,
         autoAlpha: 1,
         duration: 0.5,
@@ -142,8 +146,8 @@ export function Nav({ prices }: { prices: Price[] }) {
         aria-label="Primary"
         className={`pointer-events-auto relative flex w-full items-center justify-between gap-4 rounded-full border transition-[max-width,background-color,border-color,padding,box-shadow] duration-500 ease-[var(--ease-out-expo)] ${
           scrolled || open
-            ? "max-w-[920px] border-white/10 bg-[#0d0f12]/70 py-2 pl-5 pr-2 shadow-[0_16px_50px_-16px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-xl backdrop-saturate-150"
-            : "max-w-[1220px] border-transparent py-3 pl-4 pr-3"
+            ? "max-w-[900px] border-white/10 bg-[#0d0f12]/70 py-2 pl-5 pr-2 shadow-[0_16px_50px_-16px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-xl backdrop-saturate-150"
+            : "max-w-[1100px] border-transparent py-3 pl-4 pr-3"
         }`}
       >
         <a href="#top" aria-label="Kaash home" className="shrink-0">
@@ -164,7 +168,7 @@ export function Nav({ prices }: { prices: Price[] }) {
                 onFocus={() => setHover(link.href)}
                 onBlur={() => setHover(null)}
                 aria-current={current === link.href ? "true" : undefined}
-                className={`block px-4 py-1.5 transition-colors duration-300 ${
+                className={`block whitespace-nowrap px-3.5 py-1.5 transition-colors duration-300 ${
                   target === link.href ? "text-fg" : "text-muted hover:text-fg"
                 }`}
               >
