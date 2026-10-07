@@ -5,11 +5,11 @@
 export const SITE = {
   name: "Kaash",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.kaash.live",
-  title: "Kaash — Same perp. Two venues. One button.",
+  title: "Kaash — Many venues. One app.",
   shortTitle: "Kaash",
-  tagline: "Same perp. Two venues. One button.",
+  tagline: "Many venues. One app.",
   description:
-    "Kaash is a mobile app for delta-neutral perps. It lines up the same market across Hyperliquid, Pacifica, Phoenix and GMTrade, shows what each side costs to hold, and opens both legs with one button. Launching soon, on testnet today.",
+    "Kaash is a mobile app for trading perps across venues. Trade stock, gold and crypto perps on Hyperliquid, Pacifica, Phoenix and GMTrade from one phone, see what each venue charges to hold, and open both sides of a gap with one button. Launching soon, on testnet today.",
   keywords: [
     "perps",
     "perpetual futures",
@@ -75,18 +75,20 @@ export const HOLD_LABEL: Record<Venue["hold"], string> = {
   "funding+borrow": "Funding + borrowing fee",
 };
 
+// In reading order: trading on one venue first, then what each venue charges, then
+// the two-venue trade. The bento in features.tsx pairs them two to a row.
 export const FEATURES = [
   {
-    id: "button",
-    label: "One button",
-    title: "Both legs at once.",
-    body: "One button opens the long and the short together and holds them as one position. Use the leverage each venue allows.",
+    id: "receipt",
+    label: "Receipt",
+    title: "What it actually cost.",
+    body: "Before you sign: size, average price, worst price, fee, and whether your full size fills. After: the fill, or the partial fill, as the venue reported it.",
   },
   {
-    id: "twins",
-    label: "Twins",
-    title: "Same name is not the same asset.",
-    body: "Kaash pairs two markets only after a person confirms their oracle prices agree. A lookalike with a different price is not a twin.",
+    id: "health",
+    label: "Health",
+    title: "Grey means do not trust it.",
+    body: "Every market is live, empty, stale or unavailable. A price that is not live is shown grey and you cannot trade on it.",
   },
   {
     id: "hold",
@@ -101,16 +103,16 @@ export const FEATURES = [
     body: "Long on one venue, short on the other: delta-neutral. Kaash shows which way round, the net hourly rate, the round-trip fees and the breakeven hours.",
   },
   {
-    id: "health",
-    label: "Health",
-    title: "Grey means do not trust it.",
-    body: "Every market is live, empty, stale or unavailable. A price that is not live is shown grey and you cannot trade on it.",
+    id: "button",
+    label: "One button",
+    title: "Both legs at once.",
+    body: "One button opens the long and the short together and holds them as one position. Use the leverage each venue allows.",
   },
   {
-    id: "receipt",
-    label: "Receipt",
-    title: "What it actually cost.",
-    body: "Before you sign: size, average price, worst price, fee, and whether your full size fills. After: the fill, or the partial fill, as the venue reported it.",
+    id: "twins",
+    label: "Twins",
+    title: "Same name is not the same asset.",
+    body: "Kaash pairs two markets only after a person confirms their oracle prices agree. A lookalike with a different price is not a twin.",
   },
 ] as const;
 
@@ -154,7 +156,7 @@ export const ORDER_STAGES = [
       "If the venue goes silent, Kaash asks it what happened instead of guessing",
       "A receipt for what it actually cost",
     ],
-    stat: { value: "4", label: "venues traded" },
+    stat: { value: "4", label: "venues today, more on the way" },
   },
 ];
 
@@ -173,7 +175,7 @@ export const FAQ = [
   },
   {
     q: "Which venues and markets?",
-    a: "Hyperliquid, Pacifica, Phoenix and GMTrade, for market data and orders. Markets include crypto perps and stock and commodity perps such as TSLA, NVDA, gold and oil.",
+    a: "Hyperliquid, Pacifica, Phoenix and GMTrade today, for market data and orders, with more venues to follow. Markets include crypto perps and stock and commodity perps such as TSLA, NVDA, gold and oil.",
   },
   {
     q: "Can I use leverage?",

@@ -147,12 +147,12 @@ export function Hero({ twin }: { twin?: TwinRow }) {
           </p>
 
           <h1 data-intro data-hero-title className="display mt-7 text-[clamp(2.75rem,5.4vw,4.6rem)]">
-            Same perp. Two venues. <span className="marker">One button.</span>
+            Many venues. <span className="marker">One app.</span>
           </h1>
 
           <p data-intro className="mt-7 max-w-[30rem] text-[17px] leading-relaxed text-muted max-lg:mx-auto">
-            Kaash finds the same market on two venues, shows what each side costs to hold, and opens both legs at
-            once: long the cheaper side, short the dearer side. Delta-neutral, from your phone.
+            Trade stock, gold and crypto perps across venues from your phone. See what each one charges to hold, and
+            when two venues disagree, open both sides with one button.
           </p>
 
           <div data-intro className="mt-9 flex min-h-[78px] flex-wrap items-start gap-3 max-lg:justify-center">

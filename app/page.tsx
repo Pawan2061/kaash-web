@@ -100,7 +100,7 @@ function VenueBand() {
       className="flex flex-col gap-6 border-b border-line px-6 py-8 sm:px-14 lg:flex-row lg:items-start lg:gap-10"
     >
       <p className="shrink-0 text-[13px] leading-relaxed text-muted lg:w-64">
-        Four venues. One app. Market data and orders on each.
+        Four venues today, more on the way. Market data and orders on each.
       </p>
       <ul className="grid flex-1 grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4">
         {VENUES.map((v) => (
@@ -132,7 +132,7 @@ function Twins({ board }: { board: Board }) {
             One asset. Two venues. <span className="marker">Two funding rates.</span>
           </>
         }
-        lede="These are the rates right now on Hyperliquid and Pacifica, read from mainnet. Kaash shows the same view for every twin across all four venues, with the 7-day and 30-day averages and the hours it takes for the gap to pay back the fees."
+        lede="When the same asset trades on two venues, each one charges its own rate to hold it. These are the rates right now on Hyperliquid and Pacifica, read from mainnet. Kaash shows this for every twin, with the 7-day and 30-day averages and the hours it takes for the gap to pay back the fees."
       />
       <div className="mt-16">
         <TwinBoard board={board} />

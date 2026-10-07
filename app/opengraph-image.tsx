@@ -25,7 +25,7 @@ const line = (lift: number) =>
   Array.from({ length: 48 }, (_, i) => `${i ? "L" : "M"}${i * 10} ${(170 - lift * i + 12 * Math.sin(i * 0.4)).toFixed(1)}`).join(" ");
 
 export default async function OpengraphImage() {
-  const headline = "Same perp.Two venues.One button.";
+  const headline = "Many venues.One app.";
   const small = "LAUNCHING SOON · ON TESTNET TODAYHyperliquid · Pacifica · Phoenix · GMTrade";
   const [display, brand, mono] = await Promise.all([
     googleFont("Geist", 500, headline),
@@ -84,9 +84,8 @@ export default async function OpengraphImage() {
 
         {/* headline */}
         <div style={{ display: "flex", flexDirection: "column", fontSize: 84, fontWeight: 500, letterSpacing: -4, lineHeight: 1 }}>
-          <span>Same perp.</span>
-          <span style={{ color: "rgba(238,240,242,0.62)" }}>Two venues.</span>
-          <span>One button.</span>
+          <span style={{ color: "rgba(238,240,242,0.62)" }}>Many venues.</span>
+          <span>One app.</span>
         </div>
 
         {/* footer row */}

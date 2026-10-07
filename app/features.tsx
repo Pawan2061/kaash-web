@@ -11,7 +11,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 type Feature = (typeof FEATURES)[number];
 
-// Bento layout: One button leads wide, the rest share the grid.
+// Bento layout: three rows of two. One button is the wide card in the last row.
 const SPAN: Record<Feature["id"], string> = {
   button: "md:col-span-4",
   twins: "md:col-span-2",
@@ -331,7 +331,7 @@ export function Features() {
         label="How it works"
         title={
           <>
-            Find the twin. Compare the cost. <span className="marker">Open both legs.</span>
+            Quote it. Know the cost. <span className="marker">Open one side or both.</span>
           </>
         }
       />
