@@ -390,6 +390,66 @@ nav .btn {
     filter: blur(4px);
   }
 }
+/* Phone menu. The sheet fades in, its rows follow in a short stagger, and it
+   leaves faster than it arrives. */
+.nav-burger span span {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1rem;
+  height: 1px;
+  background: var(--color-fg);
+  transition: transform 200ms var(--ease-out-expo);
+}
+.nav-burger span span:first-child {
+  transform: translateY(-4px);
+}
+.nav-burger span span:last-child {
+  transform: translateY(4px);
+}
+.nav-burger[data-open] span span:first-child {
+  transform: rotate(45deg);
+}
+.nav-burger[data-open] span span:last-child {
+  transform: rotate(-45deg);
+}
+.nav-sheet {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 150ms ease-out,
+    visibility 0s linear 150ms;
+}
+.nav-sheet[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 200ms ease-out,
+    visibility 0s;
+}
+.nav-sheet-item {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+}
+.nav-sheet[data-open] .nav-sheet-item {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 250ms ease-out,
+    transform 350ms var(--ease-out-expo);
+  transition-delay: calc(var(--i) * 35ms + 60ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-sheet-item,
+  .nav-sheet[data-open] .nav-sheet-item {
+    transform: none;
+    transition: opacity 150ms ease-out;
+  }
+}
+
 /* Waitlist confirmation: two states share one grid cell, so the swap moves
    nothing around it. The incoming state is slower than the outgoing one. */
 .swap-stack {
