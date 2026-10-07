@@ -7,6 +7,7 @@ import { VENUES, type Venue } from "./content";
 import { EmailForm } from "./email-form";
 import type { Price } from "./prices";
 import { Arrow } from "./ui";
+import { pageZoom } from "./zoom";
 
 // The hero: the Kaash app, with every venue plugged into it.
 //
@@ -94,6 +95,7 @@ export function Hero({ prices }: { prices: Price[] }) {
 
     let W = el.clientWidth;
     let H = el.clientHeight;
+    let z = pageZoom();
     const nodes: Node[] = VENUES.map((venue, i) => ({
       venue,
       side: i < 3 ? -1 : 1,
@@ -118,6 +120,7 @@ export function Hero({ prices }: { prices: Price[] }) {
     const ro = new ResizeObserver(() => {
       W = el.clientWidth;
       H = el.clientHeight;
+      z = pageZoom();
     });
     ro.observe(el);
 
@@ -143,10 +146,11 @@ export function Hero({ prices }: { prices: Price[] }) {
 
       const s = el!.getBoundingClientRect();
       const p = phone.current?.getBoundingClientRect();
-      const pl = p ? p.left - s.left + 4 : W * 0.3;
-      const pr = p ? p.right - s.left - 4 : W * 0.7;
-      const pt = p ? p.top - s.top : H * 0.1;
-      const ph = p ? p.height : H * 0.8;
+      // rects are in zoomed pixels; positions below are in the stage's own CSS pixels
+      const pl = p ? (p.left - s.left) / z + 4 : W * 0.3;
+      const pr = p ? (p.right - s.left) / z - 4 : W * 0.7;
+      const pt = p ? (p.top - s.top) / z : H * 0.1;
+      const ph = p ? p.height / z : H * 0.8;
 
       if (pointer.inside && !drag) {
         let near: number | null = null;
@@ -249,7 +253,7 @@ export function Hero({ prices }: { prices: Price[] }) {
 
     const local = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      return { x: e.clientX - r.left, y: e.clientY - r.top };
+      return { x: (e.clientX - r.left) / z, y: (e.clientY - r.top) / z };
     };
     const onMove = (e: PointerEvent) => {
       const p = local(e);

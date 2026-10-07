@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
+import { pageZoom } from "./zoom";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
@@ -36,8 +37,9 @@ export function Animations() {
     const onSpot = (e: PointerEvent) => {
       const el = e.currentTarget as HTMLElement;
       const r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+      const z = pageZoom();
+      el.style.setProperty("--mx", `${(e.clientX - r.left) / z}px`);
+      el.style.setProperty("--my", `${(e.clientY - r.top) / z}px`);
     };
     spots.forEach((el) => el.addEventListener("pointermove", onSpot));
 
@@ -139,8 +141,9 @@ export function Animations() {
         const y = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3.out" });
         el.addEventListener("pointermove", (e) => {
           const r = el.getBoundingClientRect();
-          x((e.clientX - (r.left + r.width / 2)) * 0.3);
-          y((e.clientY - (r.top + r.height / 2)) * 0.4);
+          const z = pageZoom();
+          x(((e.clientX - (r.left + r.width / 2)) / z) * 0.3);
+          y(((e.clientY - (r.top + r.height / 2)) / z) * 0.4);
         });
         el.addEventListener("pointerleave", () => {
           x(0);

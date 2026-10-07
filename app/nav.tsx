@@ -7,6 +7,7 @@ import { NAV_LINKS, WAITLIST_URL } from "./content";
 import { Logo } from "./logo";
 import type { Price } from "./prices";
 import { Arrow } from "./ui";
+import { pageZoom } from "./zoom";
 
 gsap.registerPlugin(useGSAP);
 
@@ -79,7 +80,7 @@ export function Nav({ prices }: { prices: Price[] }) {
       }
       // Measure against the list itself: each link's offsetParent is its <li>, so
       // offsetLeft would always be ~0 and park the pill on the first link.
-      const left = el.getBoundingClientRect().left - ul.getBoundingClientRect().left;
+      const left = (el.getBoundingClientRect().left - ul.getBoundingClientRect().left) / pageZoom();
       gsap.to(pill.current, {
         x: left,
         width: el.offsetWidth,
@@ -99,8 +100,9 @@ export function Nav({ prices }: { prices: Price[] }) {
     const y = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3.out" });
     const move = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      x((e.clientX - (r.left + r.width / 2)) * 0.25);
-      y((e.clientY - (r.top + r.height / 2)) * 0.35);
+      const z = pageZoom();
+      x(((e.clientX - (r.left + r.width / 2)) / z) * 0.25);
+      y(((e.clientY - (r.top + r.height / 2)) / z) * 0.35);
     };
     const leave = () => {
       x(0);

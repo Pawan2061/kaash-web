@@ -6,6 +6,7 @@ import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { VENUES } from "./content";
+import { pageZoom } from "./zoom";
 
 gsap.registerPlugin(useGSAP, MotionPathPlugin, ScrollTrigger);
 
@@ -103,8 +104,9 @@ export function Backdrop() {
     const onMove = (e: PointerEvent) => {
       px((e.clientX / window.innerWidth - 0.5) * 40);
       py((e.clientY / window.innerHeight - 0.5) * 28);
-      gx(e.clientX);
-      gy(e.clientY);
+      const z = pageZoom();
+      gx(e.clientX / z);
+      gy(e.clientY / z);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
