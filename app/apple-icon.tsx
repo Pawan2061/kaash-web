@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
-// The black heartbeat on brand lime, full-bleed (iOS rounds the corners).
+// The lime heartbeat on brand ink, full-bleed (iOS rounds the corners).
 export default function AppleIcon() {
   return new ImageResponse(
     (
@@ -14,14 +14,14 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#c8f169",
+          background: "#0a0b0d",
         }}
       >
         <svg width="132" height="132" viewBox="0 0 64 64" fill="none">
           <path
-            d="M6 35H21L25.5 17L33.5 48L39.5 25L43 35H58"
-            stroke="#0a0b0d"
-            strokeWidth="3.8"
+            d="M9 32H21L27.5 14L36.5 50L43 32H55"
+            stroke="#c8f169"
+            strokeWidth="7.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />

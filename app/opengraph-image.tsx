@@ -73,7 +73,7 @@ export default async function OpengraphImage() {
           <span style={{ fontFamily: "Space Grotesk", fontWeight: 700, fontSize: 44, letterSpacing: -1.5 }}>kaash</span>
           <svg width="130" height="22" viewBox="0 0 236 40" fill="none">
             <path
-              d="M1 22H80L87 8L96 35L106 13L116 22H235"
+              d="M1 20H84L92 6L103 34L111 20H235"
               stroke="#c8f169"
               strokeWidth="3.5"
               strokeLinecap="round"

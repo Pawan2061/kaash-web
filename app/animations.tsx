@@ -71,6 +71,8 @@ export function Animations() {
       // makes fixed children size to the element instead of the screen.
       intro.to(rest, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.07, clearProps: "transform" }, 0.45);
       if (title) intro.call(() => title.classList.add("is-in"), [], 1.1);
+      // The phone has landed by now: let the leg cards out of it.
+      intro.call(() => root.classList.add("legs-in"), [], 1.25);
 
       // ---- Section headlines ------------------------------------------------
       gsap.utils.toArray<HTMLElement>("[data-split]").forEach((el) => {

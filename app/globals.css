@@ -338,6 +338,54 @@ nav .btn {
     filter: blur(4px);
   }
 }
+/* Twin board. While it cycles, a line on the active twin shows how long until
+   the next; the panel beside it remounts per twin and fades in. */
+.twin-pick {
+  cursor: pointer;
+  opacity: 0.55;
+  transition:
+    opacity 150ms ease-out,
+    background-color 150ms ease-out;
+}
+.twin-pick:hover,
+.twin-pick[aria-pressed="true"] {
+  opacity: 1;
+}
+.twin-pick[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.05);
+}
+.twin-pick:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.twin-progress {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--color-accent);
+  transform-origin: left;
+  animation: twin-progress var(--cycle) linear both;
+}
+@keyframes twin-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+.twin-panel {
+  animation: twin-in 250ms ease-out both;
+}
+@keyframes twin-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .twin-progress,
+  .twin-panel {
+    animation: none;
+  }
+}
+
 /* Order path stepper. The highlight slides between the three steps; the panel
    beside it remounts per step and fades in. */
 .steps {
@@ -502,16 +550,20 @@ nav .btn {
    of the hero copy and the right card inside the page column. */
 .leg-card-left {
   right: calc(100% - 112px);
-  @starting-style {
-    opacity: 0;
-    transform: translateX(10px);
-  }
+  transform-origin: right center;
+  --from: 12px;
 }
 .leg-card-right {
   left: calc(100% - 86px);
-  @starting-style {
+  transform-origin: left center;
+  --from: -12px;
+}
+/* The cards wait inside the phone until it has landed, then come out of their
+   rows (`.legs-in`, set by the hero intro). `.anim-done` is the safety net. */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.legs-in, .anim-done) .leg-card {
     opacity: 0;
-    transform: translateX(-10px);
+    transform: translateX(var(--from)) scale(0.96);
   }
 }
 .leg-dot {

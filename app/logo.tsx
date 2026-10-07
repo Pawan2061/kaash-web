@@ -8,7 +8,7 @@ import gsap from "gsap";
 // lights up on hover, and the heartbeat beats again each time you hover.
 
 // The heartbeat path from the mobile app (viewBox 0 0 236 40).
-const HEARTBEAT = "M1 22H80L87 8L96 35L106 13L116 22H235";
+const HEARTBEAT = "M1 20H84L92 6L103 34L111 20H235";
 const RATIO = 236 / 40;
 
 export function HeartbeatMark({ height = 16, animated = true }: { height?: number; animated?: boolean }) {

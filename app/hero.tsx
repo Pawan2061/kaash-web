@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { VENUE } from "./content";
 import { EmailForm } from "./email-form";
 import { TicketPhone, legsOf, type HoldPhase, type Leg } from "./ticket-phone";
-import { formatRate } from "./twin-board";
+import { formatRate } from "./rates";
 import type { TwinRow } from "./twins";
 import { Arrow, VenueLogo } from "./ui";
 

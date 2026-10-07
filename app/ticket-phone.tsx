@@ -1,5 +1,5 @@
 import { VENUE, type VenueId } from "./content";
-import { formatRate } from "./twin-board";
+import { formatRate } from "./rates";
 import type { TwinRow } from "./twins";
 import { VenueLogo } from "./ui";
 
