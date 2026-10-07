@@ -293,43 +293,6 @@ nav .btn {
    Motion
    --------------------------------------------------------------------------- */
 
-/* Hero venue field: the phone's edge glows as a packet lands, and clicks send a
-   ripple through the field. */
-.hero-bar-glow {
-  animation: bar-glow 1.1s ease-out;
-}
-@keyframes bar-glow {
-  from {
-    opacity: 1;
-    box-shadow:
-      0 0 0 1px var(--glow),
-      0 0 26px -4px var(--glow);
-  }
-  to {
-    opacity: 0;
-    box-shadow:
-      0 0 0 1px var(--glow),
-      0 0 40px 4px transparent;
-  }
-}
-.hero-ripple {
-  animation: ripple 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-@keyframes ripple {
-  from {
-    width: 0;
-    height: 0;
-    margin: 0;
-    opacity: 0.8;
-  }
-  to {
-    width: 520px;
-    height: 520px;
-    margin: -260px 0 0 -260px;
-    opacity: 0;
-  }
-}
-
 /* Marker highlight: a solid box wipes across the phrase, text flips to dark.
    Plays when an ancestor gets .is-in (set on scroll / after the hero intro). */
 .marker {
