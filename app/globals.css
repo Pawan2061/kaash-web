@@ -4,25 +4,31 @@
    mobile/src/theme/tokens.ts): near-black surfaces, a lime brand, red/lime price
    direction. Keeping the roles aligned means the web and app read as one product. */
 @theme inline {
-  --color-bg: #0a0b0d;
-  --color-panel: #14161a;
-  --color-raised: #1c1f25;
-  --color-line: #262a31;
+  --color-bg: #08090b;
+  --color-panel: #101216;
+  --color-raised: #171a1f;
+  --color-line: #20242b;
+  --color-line-strong: #2e333c;
   --color-fg: #eef0f2;
   --color-muted: #9aa2ad;
-  --color-muted2: #6a727e;
+  --color-muted2: #646c78;
   --color-up: #c8f169;
   --color-down: #ff6b5b;
+  --color-warn: #f5b84b;
   --color-accent: #c8f169;
+  --color-accent-ink: #0a0b0d;
   --color-info: #7cb7ff;
-  --font-sans: var(--font-poppins);
+  --font-sans: var(--font-geist);
+  --font-serif: var(--font-instrument-serif);
   --font-brand: var(--font-space-grotesk);
   --font-mono: var(--font-geist-mono);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -32,46 +38,447 @@ html {
 }
 
 body {
+  overflow-x: clip;
   background: var(--color-bg);
   color: var(--color-fg);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Small-caps mono label used above headings and inside cards. */
+::selection {
+  background: rgb(255 255 255 / 0.9);
+  color: var(--color-accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.7);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+/* Text fields sit inside a pill that shows focus itself. */
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Type
+   --------------------------------------------------------------------------- */
+
+/* Quiet label above headings and inside panels: sentence case, small, muted. */
 .label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  letter-spacing: -0.005em;
   color: var(--color-muted);
 }
 
-/* The hero banner: a lime glow rising through a faint grid on near-black, so the
-   lime mark line reads as the brand signature. */
-.hero-grid {
-  background-color: #0a0b0d;
+/* Display headings: tight, heavy-ish Geist that fades from white to grey, so long
+   headlines keep a clear lead-in. */
+.display {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.h-section {
+  font-size: clamp(2.25rem, 5.2vw, 4.25rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.text-fade {
+  background: linear-gradient(180deg, var(--color-fg) 30%, color-mix(in srgb, var(--color-fg) 55%, transparent));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+/* The one serif word per headline. */
+.serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* ---------------------------------------------------------------------------
+   Surfaces
+   --------------------------------------------------------------------------- */
+
+/* Film grain over the whole page; keeps the flat blacks from banding. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Hero light: a soft, neutral wash from above — light, not colour. */
+.aurora {
+  background: radial-gradient(60% 70% at 50% -10%, rgb(255 255 255 / 0.07), transparent 70%);
+}
+
+/* Faint grid that fades out towards the edges. */
+.grid-lines {
   background-image:
-    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    radial-gradient(120% 95% at 50% 125%, rgb(200 241 105 / 0.2), transparent 62%),
-    linear-gradient(180deg, #11141a 0%, #0a0b0d 72%);
-  background-size:
-    24px 24px,
-    24px 24px,
-    100% 100%,
-    100% 100%;
+    linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(70% 60% at 50% 30%, #000 20%, transparent 80%);
+}
+
+/* Hairline gradient border: a 1px ring that's brighter at the top, like light
+   falling on the card's edge. */
+.ring-hairline {
+  position: relative;
+  isolation: isolate;
+}
+.ring-hairline::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 60%);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Cursor spotlight for cards: [data-spotlight] gets --mx/--my from the pointer. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(255 255 255 / 0.045),
+    transparent 45%
+  );
+  z-index: 0;
+}
+.spotlight:hover::after,
+.spotlight:focus-within::after {
+  opacity: 1;
+}
+
+/* Product cards: the engraved panel floods in from the cursor (--mx/--my come
+   from [data-spotlight]) and drains back toward wherever the cursor leaves. */
+.card-reveal {
+  clip-path: circle(0% at var(--mx, 50%) var(--my, 50%));
+  transition: clip-path 0.75s var(--ease-out-expo);
+}
+.feature-card:hover .card-reveal,
+.feature-card:focus-visible .card-reveal {
+  clip-path: circle(150% at var(--mx, 50%) var(--my, 50%));
+}
+.card-square {
+  transform: scale(0);
+  transition: transform 0.4s var(--ease-out-expo);
+}
+.feature-card:hover .card-square,
+.feature-card:focus-visible .card-square {
+  transform: scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-reveal,
+  .card-square {
+    transition: none;
+  }
+}
+
+/* Section frame: the page is a ruled column; "+" marks sit on the corners where
+   section borders meet the column edges. */
+.frame-cross {
+  position: relative;
+}
+.frame-cross::before,
+.frame-cross::after {
+  content: "";
+  position: absolute;
+  top: -5.5px;
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(var(--color-muted2), var(--color-muted2)) center / 1px 100% no-repeat,
+    linear-gradient(var(--color-muted2), var(--color-muted2)) center / 100% 1px no-repeat;
+  z-index: 2;
+}
+.frame-cross::before {
+  left: -6px;
+}
+.frame-cross::after {
+  right: -6px;
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons
+   --------------------------------------------------------------------------- */
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    transform 0.25s var(--ease-out-expo),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+/* Magnetic buttons are moved by GSAP; a CSS transform transition would lag it. */
+.btn[data-magnetic],
+nav .btn {
+  transition-property: background-color, border-color, color;
+}
+.btn-primary {
+  overflow: hidden;
+  background: var(--color-fg);
+  color: var(--color-accent-ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 1px 2px rgb(0 0 0 / 0.4);
+}
+.btn-primary:hover {
+  background: #ffffff;
+}
+/* A sheen sweeps across on hover. */
+.btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(0 0 0 / 0.06) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease-out-expo);
+}
+.btn-primary:hover::before {
+  transform: translateX(120%);
+}
+.btn-ghost {
+  border: 1px solid var(--color-line-strong);
+  background: rgb(255 255 255 / 0.02);
+  color: var(--color-fg);
+}
+.btn-ghost:hover {
+  border-color: rgb(255 255 255 / 0.25);
+  background: rgb(255 255 255 / 0.05);
+}
+.btn .btn-arrow {
+  transition: transform 0.35s var(--ease-out-expo);
+}
+.btn:hover .btn-arrow {
+  transform: translateX(3px);
+}
+
+/* ---------------------------------------------------------------------------
+   Motion
+   --------------------------------------------------------------------------- */
+
+/* Hero venue field: the email bar glows in a venue's colour as its quote lands,
+   and clicks send a ripple through the field. */
+.hero-bar-glow {
+  animation: bar-glow 1.1s ease-out;
+}
+@keyframes bar-glow {
+  from {
+    opacity: 1;
+    box-shadow:
+      0 0 0 1px var(--glow),
+      0 0 26px -4px var(--glow);
+  }
+  to {
+    opacity: 0;
+    box-shadow:
+      0 0 0 1px var(--glow),
+      0 0 40px 4px transparent;
+  }
+}
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+  14%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+.hero-ripple {
+  animation: ripple 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes ripple {
+  from {
+    width: 0;
+    height: 0;
+    margin: 0;
+    opacity: 0.8;
+  }
+  to {
+    width: 520px;
+    height: 520px;
+    margin: -260px 0 0 -260px;
+    opacity: 0;
+  }
+}
+
+/* Marker highlight: a solid box wipes across the phrase, text flips to dark.
+   Plays when an ancestor gets .is-in (set on scroll / after the hero intro). */
+.marker {
+  background: linear-gradient(var(--color-fg), var(--color-fg)) no-repeat 0 52% / 0% 80%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0 0.1em;
+  margin: 0 -0.02em;
+  border-radius: 0.06em;
+  transition:
+    background-size 0.9s var(--ease-out-expo),
+    color 0.45s ease 0.2s;
+}
+.is-in .marker {
+  background-size: 100% 80%;
+  color: var(--color-bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .marker {
+    background-size: 100% 80%;
+    color: var(--color-bg);
+    transition: none;
+  }
+}
+
+/* Nav price chip: each new market rolls up into place. */
+@keyframes nav-tick {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Kaash Check playground. */
+@keyframes verdict-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(4px);
+  }
+}
+@keyframes log-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+    background: rgb(255 255 255 / 0.08);
+  }
+}
+.kaash-range {
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-fg) var(--fill, 0%), rgb(255 255 255 / 0.08) var(--fill, 0%));
+  cursor: pointer;
+}
+.kaash-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--color-fg);
+  border: 4px solid var(--color-panel);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3);
+  transition: transform 0.2s ease;
+}
+.kaash-range:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+.kaash-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-fg);
+  border: 3px solid var(--color-panel);
 }
 
 /* Scroll progress bar, fixed at the very top of the viewport. */
 .scroll-progress {
   position: fixed;
   inset: 0 auto auto 0;
-  height: 2px;
+  height: 1px;
   width: 100%;
   transform: scaleX(0);
   transform-origin: 0 50%;
-  background: linear-gradient(90deg, var(--color-accent), var(--color-info));
-  z-index: 50;
+  background: rgb(255 255 255 / 0.5);
+  z-index: 70;
   pointer-events: none;
+}
+
+/* SplitText line masks clip their overflow; pad them so descenders (g, y, p)
+   aren't cut, and pull the padding back so line spacing is unchanged. */
+[data-split] > *,
+[data-hero-title] > * {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+/* Hero entrance targets stay hidden until GSAP plays them in, so there is no flash
+   of the final state. `.js` is set by an inline script before paint; `.anim-done`
+   is a safety net that shows everything if the animation never runs. */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.anim-done) [data-intro] {
+    visibility: hidden;
+  }
+}
+
+/* Live dot: a soft ping ring. */
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping {
+  75%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
 }
 
 /* The brand heartbeat mark: trace it on once. */
@@ -95,47 +502,7 @@ body {
     stroke 0.4s ease;
 }
 .logo-lockup:hover .wordmark {
-  color: var(--color-accent);
-  text-shadow: 0 0 18px color-mix(in srgb, var(--color-accent) 55%, transparent);
-}
-.logo-lockup:hover .heartbeat-path {
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-accent) 70%, transparent));
-}
-
-/* Footer starfield: faint dotted grid of light. */
-.starfield {
-  background-image: radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(120% 120% at 50% 0%, #000 30%, transparent 75%);
-}
-
-/* The giant footer wordmark: a readable base layer with a cursor-tracking lime
-   spotlight stacked on top. Both layers share size/metrics so they register. */
-.footer-mark-base,
-.footer-mark-spot {
-  font-family: var(--font-brand);
-  font-weight: 700;
-  line-height: 0.82;
-  letter-spacing: -0.03em;
-  text-align: center;
-  user-select: none;
-}
-.footer-mark-base {
-  color: rgb(238 240 242 / 0.13);
-  -webkit-text-stroke: 1px rgb(238 240 242 / 0.08);
-}
-.footer-mark-spot {
-  position: absolute;
-  inset: 0;
-  color: transparent;
-  background-image: radial-gradient(
-    circle var(--spot-r, 300px) at var(--spot-x, 50%) var(--spot-y, 50%),
-    var(--color-accent),
-    color-mix(in srgb, var(--color-accent) 55%, transparent) 38%,
-    transparent 72%
-  );
-  background-clip: text;
-  -webkit-background-clip: text;
+  color: #ffffff;
 }
 
 /* The "with kaash" diagram layer starts hidden; GSAP fades it in on toggle. Kept
@@ -148,5 +515,8 @@ body {
   .heartbeat-path {
     animation: none;
     stroke-dashoffset: 0;
+  }
+  .live-dot::after {
+    animation: none;
   }
 }
