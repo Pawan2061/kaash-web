@@ -33,30 +33,37 @@ export const WAITLIST_URL = "#waitlist";
 export const NAV_LINKS = [
   { label: "Live twins", href: "#twins" },
   { label: "How it works", href: "#how" },
-  { label: "Venues", href: "#venues" },
+  { label: "The order path", href: "#order-path" },
   { label: "FAQ", href: "#faq" },
 ];
 
 export type VenueId = "hl" | "pac" | "phx" | "gm";
 
 // The single source for every place a venue appears. `wallet` is the kind of
-// account Kaash uses on the venue; `hold` is how the venue charges a position.
+// account Kaash uses on the venue, `pricing` is how the venue prices a trade, and
+// `hold` is how it charges a position.
 export type Venue = {
   id: VenueId;
   name: string;
   mono: string;
   wallet: "Ethereum" | "Solana";
+  pricing: "book" | "pool";
   hold: "funding" | "funding+borrow";
 };
 
 export const VENUES: Venue[] = [
-  { id: "hl", name: "Hyperliquid", mono: "HL", wallet: "Ethereum", hold: "funding" },
-  { id: "pac", name: "Pacifica", mono: "PAC", wallet: "Solana", hold: "funding" },
-  { id: "phx", name: "Phoenix", mono: "PX", wallet: "Solana", hold: "funding" },
-  { id: "gm", name: "GMTrade", mono: "GM", wallet: "Solana", hold: "funding+borrow" },
+  { id: "hl", pricing: "book", name: "Hyperliquid", mono: "HL", wallet: "Ethereum", hold: "funding" },
+  { id: "pac", pricing: "book", name: "Pacifica", mono: "PAC", wallet: "Solana", hold: "funding" },
+  { id: "phx", pricing: "book", name: "Phoenix", mono: "PX", wallet: "Solana", hold: "funding" },
+  { id: "gm", pricing: "pool", name: "GMTrade", mono: "GM", wallet: "Solana", hold: "funding+borrow" },
 ];
 
 export const VENUE: Record<VenueId, Venue> = Object.fromEntries(VENUES.map((v) => [v.id, v])) as Record<VenueId, Venue>;
+
+export const PRICING_LABEL: Record<Venue["pricing"], string> = {
+  book: "Order book",
+  pool: "Pool at the oracle price",
+};
 
 export const HOLD_LABEL: Record<Venue["hold"], string> = {
   funding: "Funding",

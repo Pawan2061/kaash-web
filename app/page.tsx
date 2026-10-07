@@ -1,6 +1,6 @@
 import { Animations } from "./animations";
 import { Backdrop } from "./backdrop";
-import { FAQ, HOLD_LABEL, SITE, VENUES } from "./content";
+import { FAQ, HOLD_LABEL, PRICING_LABEL, SITE, VENUES } from "./content";
 import { Faq } from "./faq";
 import { Features } from "./features";
 import { Footer } from "./footer";
@@ -10,7 +10,7 @@ import { OrderSteps } from "./order-steps";
 import { getPrices } from "./prices";
 import { TwinBoard } from "./twin-board";
 import { getTwinBoard, type TwinBoard as Board } from "./twins";
-import { SectionHeader, Tick, VenueChip, sectionClass } from "./ui";
+import { SectionHeader, VenueChip, sectionClass } from "./ui";
 import { Waitlist } from "./waitlist";
 
 // Structured data: who we are, the site, and the FAQ (eligible for rich results).
@@ -72,12 +72,11 @@ export default async function Home() {
           <Twins board={board} />
           <Features />
           <OrderPath />
-          <VenueMatrix />
           <Waitlist />
           <section id="faq" className={`${sectionClass} grid gap-12 lg:grid-cols-[1fr_1.4fr]`}>
             <div>
               <p className="label flex items-baseline gap-3" data-reveal>
-                <span className="tabular-nums text-muted2">05</span>
+                <span className="tabular-nums text-muted2">04</span>
                 FAQ
               </p>
               <h2 className="h-section mt-6" data-split>
@@ -93,17 +92,28 @@ export default async function Home() {
   );
 }
 
+// The four venues and how each one differs: wallet, pricing, hold cost.
 function VenueBand() {
   return (
-    <div className="flex flex-col gap-5 border-b border-line px-6 py-8 sm:px-14 lg:flex-row lg:items-center lg:gap-10">
+    <div
+      id="venues"
+      className="flex flex-col gap-6 border-b border-line px-6 py-8 sm:px-14 lg:flex-row lg:items-start lg:gap-10"
+    >
       <p className="shrink-0 text-[13px] leading-relaxed text-muted lg:w-64">
         Four venues. One app. Market data and orders on each.
       </p>
-      <ul className="grid flex-1 grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-4">
+      <ul className="grid flex-1 grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4">
         {VENUES.map((v) => (
-          <li key={v.id} className="flex items-center gap-3">
-            <VenueChip mono={v.mono} />
-            <span className="text-[15px] font-medium tracking-tight text-fg/90">{v.name}</span>
+          <li key={v.id}>
+            <span className="flex items-center gap-3">
+              <VenueChip mono={v.mono} />
+              <span className="text-[15px] font-medium tracking-tight text-fg/90">{v.name}</span>
+            </span>
+            <ul className="mt-3 space-y-1 text-[12px] leading-snug text-muted2">
+              <li>{v.wallet}</li>
+              <li>{PRICING_LABEL[v.pricing]}</li>
+              <li>{HOLD_LABEL[v.hold]}</li>
+            </ul>
           </li>
         ))}
       </ul>
@@ -154,64 +164,6 @@ function OrderPath() {
       />
 
       <OrderSteps />
-    </section>
-  );
-}
-
-function VenueMatrix() {
-  const cell = "px-5 py-2 max-md:flex max-md:items-baseline max-md:justify-between max-md:gap-6 md:whitespace-nowrap md:px-5 md:py-5";
-  const mobileLabel = "text-[13px] text-muted2 md:hidden";
-  return (
-    <section id="venues" className={sectionClass}>
-      <SectionHeader
-        index="04"
-        label="Venues"
-        title={
-          <>
-            Four venues. <span className="marker">Data and orders on each.</span>
-          </>
-        }
-        lede="Hyperliquid, Pacifica, Phoenix and GMTrade. The same asset, priced and charged four different ways."
-      />
-      <div className="ring-hairline mt-16 overflow-hidden rounded-3xl bg-panel" data-reveal>
-        <table className="w-full border-collapse text-left text-[15px] max-md:block">
-          <thead className="max-md:sr-only">
-            <tr className="border-b border-line text-[13px] text-muted">
-              {["Venue", "Market data", "Orders", "Wallet", "Hold cost"].map((h) => (
-                <th key={h} scope="col" className="px-5 py-3.5 font-normal">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="max-md:block">
-            {VENUES.map((v) => (
-              <tr key={v.id} className="border-b border-line last:border-b-0 max-md:block max-md:py-3">
-                <th scope="row" className="px-5 py-2 font-medium max-md:block md:py-5">
-                  <span className="flex items-center gap-3">
-                    <VenueChip mono={v.mono} />
-                    {v.name}
-                  </span>
-                </th>
-                {["Market data", "Orders"].map((h) => (
-                  <td key={h} className={cell}>
-                    <span className={mobileLabel}>{h}</span>
-                    <Tick label="Yes" />
-                  </td>
-                ))}
-                <td className={cell}>
-                  <span className={mobileLabel}>Wallet</span>
-                  <span className="text-muted">{v.wallet}</span>
-                </td>
-                <td className={cell}>
-                  <span className={mobileLabel}>Hold cost</span>
-                  <span className="text-muted">{HOLD_LABEL[v.hold]}</span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </section>
   );
 }
