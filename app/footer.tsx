@@ -11,7 +11,7 @@ export function Footer() {
         {/* Top band */}
         <div className="flex items-center justify-between border-b border-line px-6 py-6 sm:px-14">
           <a href="#top" aria-label="Kaash home">
-            <Logo height={16} textClass="text-xl" />
+            <Logo />
           </a>
           <button
             type="button"

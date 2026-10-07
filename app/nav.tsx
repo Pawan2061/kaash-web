@@ -17,8 +17,8 @@ const pct = new Intl.NumberFormat("en-US", { style: "percent", minimumFractionDi
 // Floating pill nav.
 //   - transparent at the top; tightens into frosted glass once you scroll
 //   - slides away while you scroll down, comes back the moment you scroll up
-//   - a pill glides under whichever link you hover, resting on the section in view
-//   - a live price chip cycles through the markets; no prices, no chip
+//   - a soft block glides under whichever link you hover, resting on the section in view
+//   - a live price cycles through the markets; no prices, no ticker
 //   - the CTA is magnetic; on phones the links fold into an animated sheet
 export function Nav({ prices }: { prices: Price[] }) {
   const [scrolled, setScrolled] = useState(false);
@@ -146,14 +146,14 @@ export function Nav({ prices }: { prices: Price[] }) {
           }`}
         >
           <a href="#top" aria-label="Kaash home" className="shrink-0">
-            <Logo height={15} textClass="text-[1.35rem]" />
+            <Logo textClass="text-[1.35rem]" />
           </a>
 
           <ul ref={list} onMouseLeave={() => setHover(null)} className="relative hidden items-center text-[13px] md:flex">
             <span
               ref={pill}
               aria-hidden
-              className="invisible absolute left-0 top-0 h-full w-0 rounded-full border border-white/[0.06] bg-white/[0.07] opacity-0"
+              className="invisible absolute left-0 top-0 h-full w-0 rounded-lg bg-white/[0.06] opacity-0"
             />
             {NAV_LINKS.map((link) => (
               <li key={link.href} className="relative">
@@ -178,11 +178,11 @@ export function Nav({ prices }: { prices: Price[] }) {
               <a
                 href="#venues"
                 aria-label="Hyperliquid mainnet prices"
-                className="hidden h-9 items-center gap-2 overflow-hidden rounded-full border border-line bg-bg/50 px-3 font-mono text-[11px] tabular-nums lg:flex"
+                className="hidden h-9 items-center gap-2 overflow-hidden px-2 text-[12.5px] tabular-nums lg:flex"
               >
                 <span className="live-dot shrink-0" aria-hidden />
                 <span key={live.symbol} className="flex animate-[nav-tick_0.5s_var(--ease-out-expo)] items-center gap-2 leading-none">
-                  <span className="text-fg">{live.symbol}</span>
+                  <span className="font-medium text-fg">{live.symbol}</span>
                   <span className="text-muted">{usd.format(live.price)}</span>
                   <span className={live.change < 0 ? "text-down" : "text-up"}>{pct.format(live.change)}</span>
                 </span>

@@ -70,16 +70,16 @@ export default async function OpengraphImage() {
 
         {/* wordmark */}
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <span style={{ fontFamily: "Space Grotesk", fontWeight: 700, fontSize: 44, letterSpacing: -1.5 }}>kaash</span>
-          <svg width="130" height="22" viewBox="0 0 236 40" fill="none">
+          <svg width="54" height="44" viewBox="5 10 54 44" fill="none">
             <path
-              d="M1 20H84L92 6L103 34L111 20H235"
+              d="M9 32H21L27.5 14L36.5 50L43 32H55"
               stroke="#c8f169"
-              strokeWidth="3.5"
+              strokeWidth="7.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           </svg>
+          <span style={{ fontFamily: "Space Grotesk", fontWeight: 700, fontSize: 44, letterSpacing: -1.5 }}>kaash</span>
         </div>
 
         {/* headline */}

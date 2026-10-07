@@ -3,45 +3,14 @@
 import { useRef } from "react";
 import gsap from "gsap";
 
-// The Kaash brand lockup: the lowercase wordmark in the brand typeface, with the
-// lime "heartbeat" mark (the app's live-price motif) on the right. It traces on,
-// lights up on hover, and the heartbeat beats again each time you hover.
+// The Kaash brand lockup: the lime single-beat mark (the app icon's line), then
+// the lowercase wordmark in the brand typeface. The beat traces on, and beats
+// again each time you hover. The mark is sized in em, so it follows `textClass`.
 
-// The heartbeat path from the mobile app (viewBox 0 0 236 40).
-const HEARTBEAT = "M1 20H84L92 6L103 34L111 20H235";
-const RATIO = 236 / 40;
+// The beat from app/icon.svg, cropped to its own bounds.
+const BEAT = "M9 32H21L27.5 14L36.5 50L43 32H55";
 
-export function HeartbeatMark({ height = 16, animated = true }: { height?: number; animated?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 236 40"
-      height={height}
-      width={height * RATIO}
-      fill="none"
-      aria-hidden
-      className="overflow-visible"
-    >
-      <path
-        d={HEARTBEAT}
-        stroke="var(--color-accent)"
-        strokeWidth={2.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={animated ? "heartbeat-path" : undefined}
-      />
-    </svg>
-  );
-}
-
-export function Logo({
-  height = 14,
-  textClass = "text-xl",
-  withWordmark = true,
-}: {
-  height?: number;
-  textClass?: string;
-  withWordmark?: boolean;
-}) {
+export function Logo({ textClass = "text-xl" }: { textClass?: string }) {
   const beat = useRef<SVGPathElement>(null);
 
   function replay() {
@@ -53,25 +22,23 @@ export function Logo({
     <span
       onMouseEnter={replay}
       onFocus={replay}
-      className="logo-lockup inline-flex items-center gap-2.5 transition-transform duration-300"
+      className={`logo-lockup inline-flex items-center gap-[0.4em] transition-transform duration-300 ${textClass}`}
     >
-      {withWordmark && (
-        <span className={`wordmark font-brand font-bold lowercase tracking-tight text-fg ${textClass}`}>
-          kaash
-        </span>
-      )}
-      <svg viewBox="0 0 236 40" height={height} width={height * RATIO} fill="none" aria-hidden className="overflow-visible">
+      <svg viewBox="5 10 54 44" fill="none" aria-hidden className="h-[1em] w-auto overflow-visible">
+        {/* pathLength matches the 300 dash the trace animates over. */}
         <path
           ref={beat}
-          d={HEARTBEAT}
+          d={BEAT}
+          pathLength={300}
           stroke="var(--color-accent)"
-          strokeWidth={2.5}
+          strokeWidth={7.5}
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeDasharray={300}
           className="heartbeat-path"
         />
       </svg>
+      <span className="wordmark font-brand font-bold lowercase tracking-tight text-fg">kaash</span>
     </span>
   );
 }
