@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif, Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader, Space_Grotesk } from "next/font/google";
 import { SITE } from "./content";
 import "./globals.css";
 
@@ -8,19 +8,20 @@ const geist = Geist({
   subsets: ["latin"],
 });
 
-// One italic serif word per headline, for contrast against the tight sans.
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
+// The display voice: an editorial serif for statements. Variable, with the
+// optical-size axis so it sharpens up at headline sizes.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
-  weight: "400",
-  style: "italic",
+  style: ["normal", "italic"],
+  axes: ["opsz"],
 });
 
 // The app's brand typeface (Space Grotesk 700) — used for the "kaash" wordmark.
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
-  weight: ["500", "700"],
+  weight: "700",
 });
 
 const geistMono = Geist_Mono({
@@ -65,16 +66,16 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-// Runs before paint: marks JS as available so hero intro targets can start hidden,
-// and reveals them anyway after 4s in case the animation bundle never runs.
-const BOOT = `document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('anim-done')},4000)`;
+// Runs before paint: marks JS as available (CSS draws scroll-in elements, such
+// as the heartbeat rules, in full when it isn't).
+const BOOT = `document.documentElement.classList.add('js')`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geist.variable} ${instrumentSerif.variable} ${spaceGrotesk.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geist.variable} ${newsreader.variable} ${spaceGrotesk.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
