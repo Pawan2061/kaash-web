@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { SectionHeader, sectionClass } from "./ui";
+import { Chapter, ChapterHeader } from "./ui";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -131,13 +131,13 @@ export function Wick() {
   const past = (i: number) => idx >= i;
 
   return (
-    <section id="guard" className={sectionClass}>
-      <SectionHeader
+    <Chapter id="guard" tone="paper">
+      <ChapterHeader
         index="02"
         label="The wick"
         title={
           <>
-            One bad print can liquidate you. <span className="marker">Kaash sees it coming.</span>
+            One bad print can liquidate you. <em>Kaash sees it coming.</em>
           </>
         }
         lede="Scroll to play it, or run your cursor along the chart. The same 10× long, twice: once on its own, once with Kaash watching mark against oracle."
@@ -150,7 +150,7 @@ export function Wick() {
         onPointerLeave={onLeave}
         role="img"
         aria-label="A BTC chart where the mark price drifts from the oracle, Kaash alerts, the trader cuts leverage, then one bad print wicks the mark down 9% while the oracle holds."
-        className="relative mt-16 h-[clamp(16rem,32vw,24rem)] cursor-crosshair touch-pan-y select-none"
+        className="relative mt-20 h-[clamp(16rem,32vw,24rem)] md:mt-28 cursor-crosshair touch-pan-y select-none"
         data-reveal
       >
         <svg viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
@@ -159,8 +159,8 @@ export function Wick() {
               <rect width={X(idx)} height={VB_H} />
             </clipPath>
             <linearGradient id="wick-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#eef0f2" stopOpacity="0.07" />
-              <stop offset="1" stopColor="#eef0f2" stopOpacity="0" />
+              <stop offset="0" stopColor="var(--color-fg)" stopOpacity="0.08" />
+              <stop offset="1" stopColor="var(--color-fg)" stopOpacity="0" />
             </linearGradient>
           </defs>
 
@@ -169,7 +169,7 @@ export function Wick() {
           ))}
 
           {/* ghost of what's still to come */}
-          <path d={line(MARK)} fill="none" stroke="#eef0f2" strokeOpacity="0.1" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <path d={line(MARK)} fill="none" stroke="var(--color-fg)" strokeOpacity="0.1" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
 
           <g clipPath="url(#wick-played)">
             <path d={`${line(MARK)} L${VB_W} ${VB_H} L0 ${VB_H} Z`} fill="url(#wick-fill)" />
@@ -181,7 +181,7 @@ export function Wick() {
               strokeDasharray="5 5"
               vectorEffect="non-scaling-stroke"
             />
-            <path d={line(MARK)} fill="none" stroke="#eef0f2" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+            <path d={line(MARK)} fill="none" stroke="var(--color-fg)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
             <path
               d={line(MARK, WICK - 7, WICK)}
               fill="none"
@@ -193,7 +193,7 @@ export function Wick() {
           </g>
 
           {/* playhead */}
-          <line x1={X(idx)} x2={X(idx)} y1="0" y2={VB_H} stroke="#eef0f2" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />
+          <line x1={X(idx)} x2={X(idx)} y1="0" y2={VB_H} stroke="var(--color-fg)" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />
         </svg>
 
         {/* price labels */}
@@ -216,7 +216,7 @@ export function Wick() {
 
         {/* playhead dot + readout */}
         <span
-          className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg shadow-[0_0_0_4px_rgb(238_240_242/0.12)]"
+          className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-fg)_14%,transparent)]"
           style={{ left: pctX(idx), top: pctY(mark) }}
         />
         <div
@@ -261,7 +261,7 @@ export function Wick() {
           ]}
         />
       </div>
-    </section>
+    </Chapter>
   );
 }
 
@@ -329,14 +329,14 @@ function Outcome({
         </span>
       </div>
       <p
-        className={`mt-5 text-[clamp(2.5rem,5vw,3.75rem)] font-medium leading-none tracking-[-0.04em] tabular-nums transition-colors duration-300 ${
+        className={`mt-5 font-serif text-[clamp(2.75rem,5.4vw,4.25rem)] leading-none tracking-[-0.02em] tabular-nums transition-colors duration-300 ${
           dead ? "text-down" : ""
         }`}
       >
         {usd0.format(eq)}
       </p>
       <p className="mt-2 text-[13px] text-muted2">Equity on {usd0.format(MARGIN)} margin</p>
-      <div className="mt-5 h-1 overflow-hidden rounded-full bg-white/[0.06]">
+      <div className="mt-5 h-1 overflow-hidden rounded-full bg-fg/[0.08]">
         <div
           className="h-full rounded-full transition-[width,background-color] duration-300"
           style={{

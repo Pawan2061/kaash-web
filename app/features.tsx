@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { FEATURES } from "./content";
-import { SectionHeader, sectionClass } from "./ui";
+import { Chapter, ChapterHeader } from "./ui";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -21,7 +21,7 @@ const SPAN: Record<string, string> = {
 };
 
 // Each card carries a small illustration that plays when it scrolls in and again
-// on hover/focus — a scan for Guard, growing bars for Funding, a pulse across two
+// on hover — a scan for Guard, growing bars for Funding, a pulse across two
 // legs for Venues, permission toggles for Custody, line items for Receipt.
 function FeatureArt({ id }: { id: string }) {
   if (id === "guard") {
@@ -142,74 +142,6 @@ function FeatureArt({ id }: { id: string }) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Hover reveal: a slate panel engraved like a banknote floods the card from the
-// cursor. The engraving is a guilloche — bundles of interfering sine waves —
-// generated per card so each has its own pattern; pixel squares pop in on top.
-// ---------------------------------------------------------------------------
-function seeded(seed: number) {
-  let t = seed * 9301 + 49297;
-  return () => {
-    t = (t * 9301 + 49297) % 233280;
-    return t / 233280;
-  };
-}
-
-function guilloche(seed: number) {
-  const r = seeded(seed);
-  const f1 = 0.012 + r() * 0.012;
-  const f2 = 0.03 + r() * 0.025;
-  const a1 = 22 + r() * 18;
-  const a2 = 8 + r() * 10;
-  const lines: string[] = [];
-  for (let k = 0; k < 46; k++) {
-    let d = "";
-    for (let x = -10; x <= 610; x += 6) {
-      const y =
-        30 + k * 7.4 + a1 * Math.sin(x * f1 + k * 0.21 + seed) + a2 * Math.sin(x * f2 - k * 0.17 + seed * 1.7);
-      d += `${x === -10 ? "M" : "L"}${x} ${y.toFixed(1)}`;
-    }
-    lines.push(d);
-  }
-  return lines;
-}
-
-const SEEDS: Record<string, number> = { guard: 3, funding: 11, venues: 7, custody: 19, receipt: 23 };
-const PATTERNS = Object.fromEntries(Object.entries(SEEDS).map(([id, s]) => [id, guilloche(s)]));
-
-function squaresFor(seed: number) {
-  const r = seeded(seed + 101);
-  return Array.from({ length: 6 }, (_, i) => ({
-    left: `${8 + r() * 84}%`,
-    top: `${6 + r() * 40}%`,
-    olive: i % 3 !== 2,
-    delay: 80 + i * 60,
-  }));
-}
-const SQUARES = Object.fromEntries(Object.entries(SEEDS).map(([id, s]) => [id, squaresFor(s)]));
-
-function Reveal({ id }: { id: string }) {
-  return (
-    <div aria-hidden className="card-reveal pointer-events-none absolute inset-0 z-0 bg-[#3b4262]">
-      <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
-        <g fill="none" stroke="#151a2b" strokeOpacity="0.55" strokeWidth="0.8">
-          {PATTERNS[id].map((d, i) => (
-            <path key={i} d={d} />
-          ))}
-        </g>
-      </svg>
-      <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_100%_100%,transparent_40%,rgb(20_24_40/0.55))]" />
-      {SQUARES[id].map((q, i) => (
-        <span
-          key={i}
-          className={`card-square absolute size-3.5 ${q.olive ? "bg-[#7e8a4a]" : "bg-[#6c7080]"}`}
-          style={{ left: q.left, top: q.top, transitionDelay: `${q.delay}ms` }}
-        />
-      ))}
-    </div>
-  );
-}
-
 function FeatureCard({ feature }: { feature: Feature }) {
   const card = useRef<HTMLElement>(null);
   const reduce = useRef(false);
@@ -219,7 +151,7 @@ function FeatureCard({ feature }: { feature: Feature }) {
     const q = gsap.utils.selector(card);
     switch (feature.id) {
       case "guard":
-        gsap.fromTo(q("[data-scan]"), { attr: { x: -60 } }, { attr: { x: 400 }, duration: 1.6, ease: "power2.inOut" });
+        gsap.fromTo(q("[data-scan]"), { attr: { x: -60 } }, { attr: { x: 460 }, duration: 1.6, ease: "power2.inOut" });
         gsap.fromTo(
           q("[data-check]"),
           { opacity: 0, scale: 0, transformOrigin: "center" },
@@ -269,22 +201,18 @@ function FeatureCard({ feature }: { feature: Feature }) {
     <article
       ref={card}
       onMouseEnter={play}
-      onFocus={play}
-      tabIndex={0}
       data-reveal
-      data-spotlight
-      className={`feature-card ring-hairline group relative flex min-h-[18rem] flex-col justify-between gap-8 overflow-hidden rounded-3xl bg-panel p-7 outline-none md:min-h-[22rem] ${SPAN[feature.id]}`}
+      className={`ring-hairline group relative flex min-h-[19rem] flex-col justify-between gap-8 overflow-hidden rounded-[28px] bg-panel p-7 transition-colors duration-500 hover:bg-raised sm:p-8 md:min-h-[23rem] ${SPAN[feature.id]}`}
     >
-      <Reveal id={feature.id} />
       <div className={`relative z-10 ${wide ? "h-36" : "h-28"}`}>
         <FeatureArt id={feature.id} />
       </div>
       <div className="relative z-10">
-        <p className="label transition-colors duration-500 group-hover:text-fg/80 group-focus-visible:text-fg/80">{feature.label}</p>
-        <h3 className={`mt-3 font-medium leading-tight tracking-tight ${wide ? "text-3xl" : "text-2xl"}`}>{feature.title}</h3>
-        <p
-          className={`mt-3 text-sm leading-relaxed text-muted transition-colors duration-500 group-hover:text-fg/85 group-focus-visible:text-fg/85 ${wide ? "max-w-lg" : ""}`}
-        >
+        <p className="eyebrow">{feature.label}</p>
+        <h3 className={`mt-4 font-serif leading-[1.05] tracking-[-0.02em] ${wide ? "text-[2.25rem]" : "text-[1.875rem]"}`}>
+          {feature.title}
+        </h3>
+        <p className={`mt-3 text-[15px] leading-relaxed text-muted ${wide ? "max-w-lg" : ""}`}>
           {feature.body}
         </p>
       </div>
@@ -294,22 +222,22 @@ function FeatureCard({ feature }: { feature: Feature }) {
 
 export function Features() {
   return (
-    <section id="product" className={sectionClass}>
-      <SectionHeader
+    <Chapter id="product" rule={false}>
+      <ChapterHeader
         index="03"
         label="The product"
         title={
           <>
-            A perps app that checks the market <span className="marker">before you trade it.</span>
+            A perps app that checks the market <em>before you trade it.</em>
           </>
         }
         lede="Five things Kaash does on every trade, so you don't need five tabs, a spreadsheet and a bot."
       />
-      <div className="mt-16 grid gap-4 md:grid-cols-6">
+      <div className="mt-16 grid gap-4 md:mt-20 md:grid-cols-6">
         {FEATURES.map((f) => (
           <FeatureCard key={f.id} feature={f} />
         ))}
       </div>
-    </section>
+    </Chapter>
   );
 }

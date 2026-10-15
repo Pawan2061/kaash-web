@@ -34,14 +34,14 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
               onClick={() => toggle(i)}
               aria-expanded={open === i}
               aria-controls={`faq-panel-${i}`}
-              className="group flex w-full cursor-pointer items-center gap-6 py-7 text-left text-lg tracking-tight transition-colors hover:text-white sm:gap-10 sm:text-xl"
+              className="group flex w-full cursor-pointer items-center gap-6 py-7 text-left text-lg tracking-tight transition-colors hover:text-fg sm:gap-10 sm:text-xl"
             >
-              <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-mono text-xs text-muted2">{String(i + 1).padStart(2, "0")}</span>
               <span className="flex-1">{item.q}</span>
               <span
                 aria-hidden
                 className={`relative grid size-8 shrink-0 place-items-center rounded-full border transition-all duration-500 ease-[var(--ease-out-expo)] ${
-                  open === i ? "rotate-45 border-accent bg-accent text-accent-ink" : "border-line-strong text-muted group-hover:border-white/30"
+                  open === i ? "rotate-45 border-fg bg-fg text-bg" : "border-line-strong text-muted group-hover:border-fg/40"
                 }`}
               >
                 <svg viewBox="0 0 12 12" width="10" height="10" fill="none">

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Price } from "./prices";
-import { SectionHeader, sectionClass } from "./ui";
+import { Chapter, ChapterHeader } from "./ui";
 
 // "Try Kaash Check": build an order and watch the pre-trade checks recompute.
 // Prices and 24h moves are live from the page's price feed; book depth, typical
@@ -139,24 +139,24 @@ export function CheckPlayground({ prices }: { prices: Price[] }) {
   const margin = size / lev;
 
   return (
-    <section id="check" className={sectionClass}>
-      <SectionHeader
+    <Chapter id="check">
+      <ChapterHeader
         index="01"
         label="Kaash Check"
         title={
           <>
-            Build an order. <span className="marker">Watch it get checked.</span>
+            Build an order. <em>Watch it get checked.</em>
           </>
         }
         lede="Every order runs through four checks before it leaves your phone. Change the market, size or leverage, or inject a bad print, and see what Kaash would do."
       />
 
-      <div className="ring-hairline mt-16 grid overflow-hidden rounded-3xl bg-panel lg:grid-cols-[1fr_1.15fr]" data-reveal>
+      <div className="ring-hairline mt-16 grid overflow-hidden rounded-[28px] bg-panel md:mt-20 lg:grid-cols-[1fr_1.15fr]" data-reveal>
         {/* ---------------- Order ticket ---------------- */}
         <div className="flex flex-col gap-7 border-line p-6 sm:p-8 lg:border-r">
           <div className="flex items-center justify-between">
             <p className="label">Order ticket</p>
-            <span className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-[9px] tracking-wider text-muted2">DEMO</span>
+            <span className="rounded border border-line-strong px-1.5 py-0.5 font-mono text-[11px] tracking-wider text-muted2">DEMO</span>
           </div>
 
           <fieldset>
@@ -173,7 +173,7 @@ export function CheckPlayground({ prices }: { prices: Price[] }) {
                   }`}
                 >
                   <span className="block text-sm font-medium">{m.symbol}</span>
-                  <span className="mt-0.5 flex items-center justify-between gap-1 font-mono text-[10px] tabular-nums">
+                  <span className="mt-0.5 flex items-center justify-between gap-1 font-mono text-[11px] tabular-nums">
                     <span className="truncate text-muted">{usd2.format(m.price)}</span>
                     <span className={m.change < 0 ? "text-down" : "text-up"}>
                       {m.change >= 0 ? "+" : ""}
@@ -247,7 +247,7 @@ export function CheckPlayground({ prices }: { prices: Price[] }) {
               className="kaash-range w-full"
               style={{ "--fill": `${((lev - 1) / 49) * 100}%` } as React.CSSProperties}
             />
-            <div className="mt-2 flex justify-between font-mono text-[10px] text-muted2">
+            <div className="mt-2 flex justify-between font-mono text-[11px] text-muted2">
               <span>1×</span>
               <span>25×</span>
               <span>50×</span>
@@ -337,7 +337,7 @@ export function CheckPlayground({ prices }: { prices: Price[] }) {
       <p className="mt-4 text-xs text-muted2">
         Live prices; depth, volatility and funding figures are illustrative. Not trading advice.
       </p>
-    </section>
+    </Chapter>
   );
 }
 

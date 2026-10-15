@@ -32,7 +32,6 @@ export const WAITLIST_URL = "#waitlist";
 export const MOCK_CONTENT = true;
 
 export const NAV_LINKS = [
-  { label: "Try it", href: "#check" },
   { label: "Product", href: "#product" },
   { label: "Venues", href: "#venues" },
   { label: "FAQ", href: "#faq" },
@@ -179,15 +178,15 @@ export const FOOTER_COLUMNS = [
     title: "Product",
     links: [
       { label: "Kaash for mobile", href: "#app" },
-      { label: "Kaash Check", href: "#app" },
+      { label: "Kaash Check", href: "#check" },
       { label: "Waitlist", href: WAITLIST_URL },
     ],
   },
   {
     title: "Explore",
     links: [
-      { label: "Guard", href: "#product" },
-      { label: "Funding", href: "#funding" },
+      { label: "Guard", href: "#guard" },
+      { label: "Funding", href: "#venues" },
       { label: "FAQ", href: "#faq" },
     ],
   },
