@@ -95,7 +95,7 @@ textarea:focus-visible {
    Type — see DESIGN_SYSTEM.md › Typography
    --------------------------------------------------------------------------- */
 
-/* Statements: the editorial serif. One italic phrase per headline, via <em>. */
+/* Statements: the editorial serif, upright throughout. */
 .display-xl,
 .display-lg,
 .display-md {
@@ -114,9 +114,6 @@ textarea:focus-visible {
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
-.display-lead em {
-  font-style: italic;
-}
 
 /* Objects set inline in the hero statement, sized in em so they scale with it. */
 .inline-venues {
@@ -134,7 +131,7 @@ textarea:focus-visible {
   border-radius: 999px;
   background: var(--color-raised);
   box-shadow: 0 0 0 0.045em var(--color-bg);
-  transition: margin-left 0.6s var(--ease-out-expo);
+  transition: translate 0.6s var(--ease-out-expo);
   animation: venue-pop 0.7s var(--ease-out-expo) both;
   animation-delay: calc(var(--i) * 70ms + 700ms);
 }
@@ -151,8 +148,8 @@ textarea:focus-visible {
     filter 0.4s ease,
     opacity 0.4s ease;
 }
-.inline-venues:hover > span:not(:first-child) {
-  margin-left: 0.06em;
+.inline-venues:hover > span {
+  translate: calc(var(--i) * 0.26em) 0;
 }
 .inline-venues:hover > span > span {
   filter: none;
@@ -204,8 +201,7 @@ textarea:focus-visible {
   letter-spacing: -0.02em;
 }
 :is(.display-xl, .display-lg, .display-md) em {
-  font-style: italic;
-  letter-spacing: -0.035em;
+  font-style: normal;
 }
 
 /* Mono eyebrow above statements: chapter number + name. */

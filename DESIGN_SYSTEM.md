@@ -65,9 +65,9 @@ Rules:
 - **Serif states, sans explains, mono measures.** Headlines and big figures
   (equity, funding %, stats) use the serif. Paragraphs use Geist. Prices and
   labels use mono.
-- **One italic phrase per headline**, via `<em>`: the turn of the sentence
-  (`One bad print can liquidate you. <em>Kaash sees it coming.</em>`).
-- **The hero's one living word**: "guarded" (`<em data-guard-word>`) warms to
+- **No italics.** Headlines stay upright; `<em>` marks the turn of the sentence
+  but renders normal.
+- **The hero's one living word**: "guarded" (`<span data-guard-word>`) warms to
   lime each time the hero horizon catches a bad print. Nothing else on the page
   reacts like that.
 - **The smallest text is 11px.** There is no page `zoom`, so sizes are real

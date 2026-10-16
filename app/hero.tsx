@@ -28,7 +28,7 @@ export function Hero({ prices }: { prices: Price[] }) {
             <span className="sr-only">.</span>
           </span>
           <span className="block">
-            One <em data-guard-word>guarded</em>{" "}
+            One <span data-guard-word>guarded</span>{" "}
             <span aria-hidden className="hero-icon">
               <LogoMark size={64} className="size-full" />
             </span>{" "}
