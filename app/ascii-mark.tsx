@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { pageZoom } from "./zoom";
 
 // The footer signature: "kaash" drawn in market characters on a canvas. Glyphs
 // flicker like a live order book; near the cursor they scramble fast and light
@@ -119,9 +118,8 @@ export function AsciiMark() {
 
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      const z = pageZoom();
-      pointer.x = (e.clientX - r.left) / z;
-      pointer.y = (e.clientY - r.top) / z;
+      pointer.x = e.clientX - r.left;
+      pointer.y = e.clientY - r.top;
     };
     const onLeave = () => {
       pointer.x = pointer.y = -9999;

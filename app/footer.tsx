@@ -1,79 +1,63 @@
-"use client";
-
 import { AsciiMark } from "./ascii-mark";
-import { BUILT_ON, FOOTER_COLUMNS } from "./content";
+import { BUILT_ON, FOOTER_COLUMNS, SITE } from "./content";
 import { Logo } from "./logo";
+import { container } from "./ui";
 
 export function Footer() {
   return (
-    <footer>
-      <div className="relative overflow-hidden">
-        {/* Top band */}
-        <div className="flex items-center justify-between border-b border-line px-6 py-6 sm:px-14">
-          <a href="#top" aria-label="Kaash home">
-            <Logo height={16} textClass="text-xl" />
+    <footer className="relative overflow-hidden">
+      <div className={`${container} grid gap-14 pb-14 pt-20 lg:grid-cols-[1.4fr_1fr]`}>
+        <div>
+          <a href="#top" aria-label="Kaash home" className="inline-block">
+            <Logo size={26} />
           </a>
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="font-mono text-xs tracking-wider text-muted transition-colors hover:text-fg"
-          >
-            back to top ↑
-          </button>
+          <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted">{SITE.tagline}</p>
+          <p className="mt-6 max-w-sm text-[13px] leading-relaxed text-muted2">
+            Kaash is on testnet. Perps carry liquidation and funding risk. Perp trading is not offered in the US, UK, EU
+            or Canada.
+          </p>
         </div>
 
-        {/* Built on */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-6 py-5 sm:px-14">
-          <span className="font-mono text-xs tracking-wider text-muted">built on</span>
-          {BUILT_ON.map((name) => (
-            <span key={name} className="text-sm text-fg/70">
-              {name}
-            </span>
+        <nav aria-label="Footer" className="grid grid-cols-3 gap-8">
+          {FOOTER_COLUMNS.map((column) => (
+            <div key={column.title}>
+              <p className="eyebrow">{column.title}</p>
+              <ul className="mt-5 space-y-3 text-[15px]">
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    <a href={link.href} className="text-muted transition-colors hover:text-fg">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </div>
-
-        {/* Columns + tagline */}
-        <div className="grid gap-10 px-6 py-14 sm:px-14 lg:grid-cols-[1.5fr_1fr]">
           <div>
-            <p className="text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
-              Check the market.
-              <br />
-              <span className="serif text-muted">Then trade it.</span>
-            </p>
-            <p className="mt-6 max-w-sm text-xs leading-relaxed text-muted2">
-              Kaash is on testnet. Perps carry liquidation and funding risk. Perp trading is not offered in the
-              US, UK, EU or Canada.
-            </p>
+            <p className="eyebrow">Built on</p>
+            <ul className="mt-5 space-y-3 text-[15px] text-muted">
+              {BUILT_ON.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
           </div>
-          <nav aria-label="Footer" className="flex gap-16">
-            {FOOTER_COLUMNS.map((column) => (
-              <div key={column.title}>
-                <p className="label">{column.title}</p>
-                <ul className="mt-4 space-y-3 text-sm text-muted">
-                  {column.links.map((link) => (
-                    <li key={link.label}>
-                      <a href={link.href} className="transition-colors hover:text-fg">
-                        {link.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </div>
+        </nav>
+      </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-6 py-5 font-mono text-[11px] tracking-wider text-muted2 sm:px-14">
+      <div className={`${container}`}>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line py-6 font-mono text-[12px] tracking-wide text-muted2">
           <span>© {new Date().getFullYear()} Kaash</span>
           <span className="flex items-center gap-2">
             <span className="live-dot" aria-hidden /> On testnet · no funds at risk
           </span>
+          <a href="#top" className="transition-colors hover:text-fg">
+            Back to top ↑
+          </a>
         </div>
+      </div>
 
-        {/* ASCII wordmark */}
-        <div className="px-4 pt-4 sm:px-8">
-          <AsciiMark />
-        </div>
+      <div className="px-4 sm:px-8">
+        <AsciiMark />
       </div>
     </footer>
   );

@@ -6,7 +6,7 @@ import { Flip } from "gsap/Flip";
 import { useGSAP } from "@gsap/react";
 import { VENUES, type Venue } from "./content";
 import type { Price } from "./prices";
-import { SectionHeader, sectionClass } from "./ui";
+import { Chapter, ChapterHeader } from "./ui";
 
 gsap.registerPlugin(useGSAP, Flip);
 
@@ -132,20 +132,20 @@ export function Aggregator({ prices }: { prices: Price[] }) {
   const dim = (slug: string) => hover !== null && hover !== slug;
 
   return (
-    <section id="venues" ref={root} className={sectionClass}>
-      <SectionHeader
+    <Chapter id="venues" ref={root}>
+      <ChapterHeader
         index="05"
         label="Aggregation"
         title={
           <>
-            Every major perp venue. <span className="marker">One screen, one position.</span>
+            Every major perp venue. <em>One screen, one position.</em>
           </>
         }
         lede="Kaash reads mark, spread and funding on every venue at once, then shows you the two legs that pay. Pick a market."
       />
 
       {/* Market tabs */}
-      <div className="relative mt-14 overflow-x-auto [scrollbar-width:none]" data-reveal>
+      <div className="relative mx-auto mt-16 w-fit max-w-full overflow-x-auto [scrollbar-width:none] md:mt-20" data-reveal>
         <div ref={tabs} role="tablist" aria-label="Markets" className="relative flex w-max gap-7 border-b border-line">
           {markets.map((m, i) => (
             <button
@@ -166,14 +166,14 @@ export function Aggregator({ prices }: { prices: Price[] }) {
 
       {/* The trade, in a sentence */}
       <div className="mt-14 grid items-end gap-10 lg:grid-cols-[1fr_auto]" data-reveal>
-        <p className="max-w-2xl text-[clamp(1.5rem,2.6vw,2.125rem)] font-medium leading-[1.25] tracking-tight text-muted">
+        <p className="max-w-2xl font-serif text-[clamp(1.625rem,2.8vw,2.375rem)] leading-[1.2] tracking-[-0.015em] text-muted">
           On <span className="text-fg">{market.symbol}</span> right now, go long on{" "}
           <VenueName venue={long.venue} /> and short on <VenueName venue={short.venue} />. The legs cancel out on price,
           so what&apos;s left is the funding.
         </p>
         <div className="lg:text-right">
           <p className="text-sm text-muted">Funding collected, per year</p>
-          <p className="mt-1 text-[clamp(3.5rem,7vw,5.5rem)] font-medium leading-none tracking-[-0.05em] tabular-nums">
+          <p className="mt-1 font-serif text-[clamp(3.75rem,7.6vw,6rem)] leading-none tracking-[-0.03em] tabular-nums">
             <span ref={capture}>{spread.toFixed(1)}%</span>
           </p>
         </div>
@@ -288,7 +288,7 @@ export function Aggregator({ prices }: { prices: Price[] }) {
           Live {market.symbol} price. Per-venue funding, spread and mark are illustrative.
         </p>
       </div>
-    </section>
+    </Chapter>
   );
 }
 

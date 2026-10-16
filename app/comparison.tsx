@@ -6,7 +6,7 @@ import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { useGSAP } from "@gsap/react";
 import { VENUES } from "./content";
 import { HeartbeatMark } from "./logo";
-import { SectionHeader, sectionClass } from "./ui";
+import { Chapter, ChapterHeader } from "./ui";
 
 gsap.registerPlugin(useGSAP, MotionPathPlugin);
 
@@ -84,19 +84,19 @@ export function Comparison() {
   );
 
   return (
-    <section className={sectionClass}>
-      <SectionHeader
+    <Chapter>
+      <ChapterHeader
         index="04"
         label="Why one app"
         title={
           <>
-            One app instead of ten. <span className="marker">Every venue, one connection.</span>
+            One app instead of ten. <em>Every venue, one connection.</em>
           </>
         }
         lede="Trading across venues today means an account, a key and a chart per venue. Flip the switch to see what Kaash collapses."
       />
 
-      <div ref={root} className="ring-hairline mt-16 overflow-hidden rounded-2xl bg-panel" data-reveal>
+      <div ref={root} className="ring-hairline mt-16 overflow-hidden rounded-[28px] bg-panel md:mt-20" data-reveal>
         {/* Header: toggle + legend */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line px-5 py-4">
           <div className="relative grid grid-cols-2 rounded-full border border-line bg-bg p-1">
@@ -109,7 +109,7 @@ export function Comparison() {
             {tab("today", "today")}
             {tab("kaash", "with kaash")}
           </div>
-          <div className="flex items-center gap-2 font-mono text-[0.625rem] text-muted sm:text-xs">
+          <div className="flex items-center gap-2 font-mono text-[11px] text-muted sm:text-xs">
             {mode === "today" ? (
               <>
                 <span className="size-2.5 rounded-sm bg-down" /> keys &amp; an account on every venue
@@ -260,7 +260,7 @@ export function Comparison() {
               className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
               style={{ left: "50%", top: `${(HUB.y / 520) * 100}%` }}
             >
-              <HeartbeatMark height={14} animated={false} />
+              <HeartbeatMark height={14} />
               <span className="mt-1 font-brand text-lg font-bold lowercase text-fg">kaash</span>
               <span className="text-[11px] text-muted">one connection · no keys</span>
             </div>
@@ -274,6 +274,6 @@ export function Comparison() {
             : "With Kaash: one app across every venue. Your keys stay on your phone. One check before each order, one funding scan, one hedge watched as a single position."}
         </p>
       </div>
-    </section>
+    </Chapter>
   );
 }

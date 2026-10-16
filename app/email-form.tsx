@@ -34,7 +34,7 @@ export const EmailForm = forwardRef<HTMLDivElement, Props>(
         <div
           ref={ref}
           role="status"
-          className={`flex items-center gap-4 rounded-full border border-line-strong bg-panel/90 p-2 pr-6 backdrop-blur ${className}`}
+          className={`flex items-center gap-4 rounded-full border border-line-strong bg-raised p-2 pr-6 text-left ${className}`}
         >
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-fg text-accent-ink" aria-hidden>
             ✓
@@ -54,9 +54,9 @@ export const EmailForm = forwardRef<HTMLDivElement, Props>(
             if (typeof ref === "function") ref(el);
             else if (ref) ref.current = el;
           }}
-          className={`relative flex items-center gap-2 rounded-full border bg-[#0c0e11]/90 p-1.5 backdrop-blur-xl transition-colors ${
+          className={`relative flex items-center gap-2 rounded-full border bg-raised p-1.5 transition-colors ${
             lg ? "pl-6" : "pl-5"
-          } ${status === "error" ? "border-down" : "border-line-strong focus-within:border-white/35"}`}
+          } ${status === "error" ? "border-down" : "border-line-strong focus-within:border-fg/40"}`}
         >
           <label htmlFor={id} className="sr-only">
             Email address
@@ -76,11 +76,11 @@ export const EmailForm = forwardRef<HTMLDivElement, Props>(
             aria-describedby={`${id}-hint`}
             className={`min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-muted2 focus-visible:outline-none ${lg ? "text-base" : "text-sm"}`}
           />
-          <button type="submit" className={`btn btn-primary shrink-0 ${lg ? "px-6 py-3" : "px-5 py-2.5"}`}>
-            <span className="relative">{cta}</span>
+          <button type="submit" className={`btn btn-primary shrink-0 ${lg ? "h-12 px-6" : "h-10 px-5"}`}>
+            {cta}
           </button>
         </div>
-        <p id={`${id}-hint`} className={`mt-2.5 text-xs ${lg ? "text-center" : "pl-5"} ${status === "error" ? "text-down" : "text-muted2"}`}>
+        <p id={`${id}-hint`} className={`mt-3 text-[13px] ${lg ? "text-center" : "pl-5 text-left"} ${status === "error" ? "text-down" : "text-muted2"}`}>
           {status === "error" ? "Enter a valid email address." : hint}
         </p>
       </form>
