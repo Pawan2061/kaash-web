@@ -14,8 +14,7 @@ export function Waitlist() {
           Check the market. <em>Then trade it.</em>
         </h2>
         <p className="lede mt-7 max-w-[32rem]" data-reveal>
-          Early access to the mobile app, the funding scanner and the venue aggregator. Kaash is on testnet today — no
-          funds at risk.
+          Early access to the mobile app, the funding scanner and the venue aggregator.
         </p>
         <div className="mt-10 w-full max-w-[460px]" data-reveal>
           <EmailForm id="waitlist-email" cta="Notify me" hint="One email when Kaash ships on iPhone and Android." />

@@ -25,6 +25,12 @@ export const SITE = {
   ],
 };
 
+// The one inbox for legal, privacy and support requests.
+export const CONTACT_EMAIL = "kaash2377@gmail.com";
+
+// Shown at the top of /terms and /privacy. Change it with any change to either page.
+export const LEGAL_UPDATED = "25 November 2026";
+
 // ponytail: placeholder, points at the footer panel. Swap for the hosted form URL (Tally, Google Forms).
 export const WAITLIST_URL = "#waitlist";
 
@@ -165,7 +171,7 @@ export const FAQ = [
   },
   {
     q: "Which markets and venues can I trade?",
-    a: "Stock, gold and crypto perps on Hyperliquid, including markets such as TSLA, NVDA and gold. Pacifica market data is live alongside it, and more venues follow. Kaash is on testnet today.",
+    a: "Perps on Hyperliquid, Pacifica, Phoenix and GMTrade, including stock and gold markets such as TSLA, NVDA and gold on Hyperliquid. You sign every order yourself, and more venues follow.",
   },
   {
     q: "What are the risks?",
