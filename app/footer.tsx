@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AsciiMark } from "./ascii-mark";
 import { BUILT_ON, FOOTER_COLUMNS, SITE } from "./content";
 import { Logo } from "./logo";
@@ -13,8 +14,8 @@ export function Footer() {
           </a>
           <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted">{SITE.tagline}</p>
           <p className="mt-6 max-w-sm text-[13px] leading-relaxed text-muted2">
-            Kaash is on testnet. Perps carry liquidation and funding risk. Perp trading is not offered in the US, UK, EU
-            or Canada.
+            Kaash is non-custodial: you sign every order. Perps carry liquidation and funding risk. Perp trading is not
+            offered in the US, UK, EU or Canada.
           </p>
         </div>
 
@@ -46,9 +47,17 @@ export function Footer() {
 
       <div className={`${container}`}>
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line py-6 font-mono text-[12px] tracking-wide text-muted2">
-          <span>© {new Date().getFullYear()} Kaash</span>
+          <span className="flex items-center gap-6">
+            <span>© {new Date().getFullYear()} Kaash</span>
+            <Link href="/terms" className="transition-colors hover:text-fg">
+              Terms
+            </Link>
+            <Link href="/privacy" className="transition-colors hover:text-fg">
+              Privacy
+            </Link>
+          </span>
           <span className="flex items-center gap-2">
-            <span className="live-dot" aria-hidden /> On testnet · no funds at risk
+            <span className="live-dot" aria-hidden /> Live on mainnet · you sign every order
           </span>
           <a href="#top" className="transition-colors hover:text-fg">
             Back to top ↑
